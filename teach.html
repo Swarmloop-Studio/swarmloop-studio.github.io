@@ -309,24 +309,24 @@ const inr=v=>'₹'+Number(v).toLocaleString('en-IN');
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400);}
 
 const APPS={
-  erp:{name:'Sandip ERP',kind:'College ERP · server socket',L:'E',bg:'#0a84ff'},
+  campus:{name:'Greenfield Campus',kind:'College portal · server socket',L:'G',bg:'#0a84ff'},
   clinic:{name:'CareFirst Clinic',kind:'Clinic app · SDK',L:'C',bg:'#30a46c'},
   store:{name:'Bazaar Lane Store',kind:'Online shop · connector',L:'B',bg:'#ff9f0a'}
 };
 
 /* Each scenario: what SwarmLoop found, the examples to mark, and the judgment to teach. All records are examples. */
 const SC=[
- {id:'fees',app:'erp',title:'Fee reminders',noun:'student',
+ {id:'fees',app:'campus',title:'Fee reminders',noun:'student',
   insight:'Students with unpaid fees past the due date. Accounts staff send these reminders by hand.',
   s1:['57','overdue this week'],s2:['5 h','staff time last month'],
   pLabel:'days late',pFmt:v=>v+' days',pDir:'gt',vLabel:'Amount due',vFmt:inr,
   jLabel:'reminders already sent',jFmt:v=>String(v),opts:['First reminder','Final notice'],
   rows:[{n:'Aarav Patil',s:'BCA · 2nd year',v:12500,p:34,j:2},{n:'Diya Kulkarni',s:'MBA · 1st year',v:0,p:0,j:0},{n:'Rohan Deshmukh',s:'B.Tech · 3rd year',v:4800,p:9,j:0},{n:'Meera Joshi',s:'B.Pharm · 4th year',v:18000,p:61,j:3},{n:'Kabir Shaikh',s:'BBA · 1st year',v:2500,p:3,j:0},{n:'Sana Inamdar',s:'B.Sc · 2nd year',v:0,p:0,j:0},{n:'Vihaan Pawar',s:'B.Tech · 2nd year',v:9600,p:21,j:1},{n:'Isha More',s:'MCA · 1st year',v:7200,p:45,j:2}],
-  msg:{Friendly:r=>`Hi ${r.n.split(' ')[0]}, a quick reminder that ${inr(r.v)} in fees is pending. You can pay in the ERP under Fees. Thank you!`,
+  msg:{Friendly:r=>`Hi ${r.n.split(' ')[0]}, a quick reminder that ${inr(r.v)} in fees is pending. You can pay in the student portal under Fees. Thank you!`,
        Formal:r=>`Dear ${r.n}, our records show an outstanding fee balance of ${inr(r.v)}, now ${r.p} days past the due date. Kindly clear it at the earliest.`,
-       Brief:r=>`Fee due: ${inr(r.v)}, ${r.p} days late. Pay in ERP → Fees.`},
+       Brief:r=>`Fee due: ${inr(r.v)}, ${r.p} days late. Pay in the portal → Fees.`},
   action:'send_notice',approver:'Accounts officer',sched:['Every Monday · 9:00','Every day · 10:00','When a due date passes']},
- {id:'attend',app:'erp',title:'Low attendance alerts',noun:'student',
+ {id:'attend',app:'campus',title:'Low attendance alerts',noun:'student',
   insight:'Students slipping below the attendance rule. HODs find out late, usually just before exams.',
   s1:['34','below 75% now'],s2:['3 h','weekly checking'],
   pLabel:'attendance',pFmt:v=>v+'%',pDir:'lt',vLabel:'Absent in a row',vFmt:v=>v+' days',
