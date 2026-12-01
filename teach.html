@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>SwarmLoop Teach Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: macOS-style window. Sidebar of connected software, a main canvas, and a full-height "Teach" sheet with five steps. Light only. */
+:root{
+  color-scheme:light;
+  --bg:#f5f5f7; --window:#ffffff; --pane:#f6f6f8; --raise:#ffffff; --ink:#1d1d1f; --muted:#6e6e73; --faint:#c7c7cc; --line:rgba(0,0,0,.08);
+  --accent:#0071e3; --accent-soft:rgba(0,113,227,.09); --on-accent:#ffffff;
+  --green:#1f8a3b; --green-soft:rgba(52,199,89,.13);
+  --red:#d70015; --red-soft:rgba(255,59,48,.10);
+  --orange:#b25f00; --orange-soft:rgba(255,149,0,.13);
+  --purple:#8e44c9; --purple-soft:rgba(175,82,222,.11);
+  --island:#000000;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 18px 50px rgba(0,0,0,.08);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 60px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;box-shadow:0 0 0 1px var(--accent)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.intro{max-width:760px;margin:0 auto 28px;text-align:center}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.05;letter-spacing:-.03em;margin:8px 0 12px;text-wrap:balance}
+.intro p{font-size:18px;color:var(--muted);margin:0 auto;max-width:600px;text-wrap:balance}
+.ways{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ways span{font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--window);border:1px solid var(--line)}
+.ways s{color:var(--muted)}
+
+/* Window */
+.app{max-width:1280px;margin:0 auto;background:var(--window);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;position:relative;min-height:700px;display:flex;flex-direction:column}
+.toolbar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.78);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.lights{display:flex;gap:8px}
+.lights span{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights span:nth-child(2){background:#febc2e}.lights span:nth-child(3){background:#28c840}
+.wtitle{font-weight:600;display:flex;align-items:center;gap:8px;margin-left:6px}
+.mark{width:20px;height:20px}
+.seg{display:inline-flex;background:var(--pane);border:1px solid var(--line);border-radius:9px;padding:2px;margin:0 auto}
+.seg button{border:0;background:transparent;padding:5px 14px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tb-right{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#34c759}
+
+.body{display:grid;grid-template-columns:240px minmax(0,1fr);flex:1}
+.side{background:var(--pane);border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:18px}
+.side h3{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 8px 6px}
+.srow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;font-size:13px}
+.srow .meta{display:flex;flex-direction:column;min-width:0}
+.srow small{font-size:11px;color:var(--muted)}
+.app-ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.side .add{color:var(--accent);border:0;background:none;text-align:left;font-weight:500;padding:7px 8px;font-size:13px}
+.how{margin-top:auto;padding:12px;border-radius:12px;background:var(--raise);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.how b{color:var(--ink);display:block;margin-bottom:4px;font-size:13px}
+
+.main{padding:28px 32px 36px;min-width:0}
+.main h2{font-size:28px;letter-spacing:-.02em;margin:0}
+.main .lede{color:var(--muted);margin:4px 0 22px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--raise);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card .top{display:flex;align-items:center;gap:10px}
+.card .top .meta{display:flex;flex-direction:column}
+.card .top small{font-size:12px;color:var(--muted)}
+.card h4{margin:0;font-size:17px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.stats{display:flex;gap:18px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stats span{font-size:11.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--raise);font-size:13px;font-weight:500}
+.btn:hover{background:var(--pane)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.lg{height:42px;padding:0 20px;font-size:14px;border-radius:11px}
+.card .btn{align-self:flex-start}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+.p-green{background:var(--green-soft);color:var(--green)}.p-blue{background:var(--accent-soft);color:var(--accent)}.p-orange{background:var(--orange-soft);color:var(--orange)}.p-grey{background:var(--pane);color:var(--muted)}
+
+/* Layers view */
+.lrows{display:flex;flex-direction:column;gap:10px}
+.lrow{display:grid;grid-template-columns:auto minmax(0,1fr) repeat(3,minmax(70px,auto)) auto;gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--raise)}
+.lrow .meta{display:flex;flex-direction:column;min-width:0}
+.lrow .meta small{color:var(--muted);font-size:12px}
+.lrow .num{display:flex;flex-direction:column}
+.lrow .num b{font-variant-numeric:tabular-nums;font-size:16px}
+.lrow .num span{font-size:11px;color:var(--muted)}
+.empty{border:1.5px dashed var(--faint);border-radius:16px;padding:40px 20px;text-align:center;color:var(--muted)}
+.learn{margin-top:18px;border-radius:14px;background:var(--pane);padding:16px}
+.learn h4{margin:0 0 8px;font-size:14px}
+.learn li{font-size:13px;color:var(--muted);margin:4px 0}
+
+/* Teach sheet */
+.sheet{position:absolute;inset:0;background:var(--window);display:flex;flex-direction:column;z-index:5;animation:rise .35s cubic-bezier(.2,1.1,.4,1)}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}
+.shead{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.shead .ttl{display:flex;align-items:center;gap:10px;min-width:0}
+.shead .ttl b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.steps span{font-size:12px;font-weight:500;color:var(--muted);padding:5px 10px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.steps span i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--pane);color:var(--muted)}
+.steps span.on{color:var(--ink);background:var(--pane)}
+.steps span.on i{background:var(--accent);color:#fff}
+.steps span.done i{background:#34c759;color:#fff}
+.xbtn{border:0;width:30px;height:30px;border-radius:50%;background:var(--pane);display:grid;place-items:center;color:var(--muted)}
+.sbody{flex:1;overflow:auto;padding:28px 32px}
+.sfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:var(--pane)}
+.sfoot .hintx{font-size:12.5px;color:var(--muted)}
+.q{font-size:26px;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.qsub{color:var(--muted);margin:0 0 20px;font-size:15px;max-width:62ch}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:24px;align-items:start}
+
+/* Step 1: mark examples */
+.rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--raise)}
+.rec:last-child{border-bottom:0}
+.rec.head{background:var(--pane);font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-block:8px}
+.rec .who{display:flex;flex-direction:column;min-width:0}
+.rec .who small{font-size:12px;color:var(--muted)}
+.rec .v{font-variant-numeric:tabular-nums;font-size:13.5px}
+.yn{display:inline-flex;background:var(--pane);border-radius:9px;padding:2px;gap:2px}
+.yn button{border:0;background:transparent;width:34px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--muted)}
+.yn button[aria-pressed="true"].y{background:#34c759;color:#fff}
+.yn button[aria-pressed="true"].n{background:var(--ink);color:#fff}
+.rec.pred-y{box-shadow:inset 3px 0 0 #34c759}
+.rec.pred-n{box-shadow:inset 3px 0 0 var(--faint)}
+.rec .ghost{font-size:11px;color:var(--muted)}
+.panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--pane);display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
+.panel h5{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.rule{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.rule em{font-style:normal;color:var(--accent)}
+.meter{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:#34c759;border-radius:999px;transition:width .4s}
+.mrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.warn{font-size:12.5px;color:var(--orange);background:var(--orange-soft);padding:8px 10px;border-radius:9px}
+
+/* Step 2: judgment cards */
+.judge{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.8fr);gap:24px;align-items:start}
+.stack{position:relative;max-width:460px}
+.jcard{border:1px solid var(--line);border-radius:20px;background:var(--raise);box-shadow:0 10px 30px rgba(0,0,0,.08);padding:24px;display:flex;flex-direction:column;gap:14px;animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.jcard .nm{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.facts div{background:var(--pane);border-radius:12px;padding:10px 12px}
+.facts span{display:block;font-size:11.5px;color:var(--muted)}
+.facts b{font-size:18px;font-variant-numeric:tabular-nums}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--raise);font-weight:600;font-size:14px}
+.choice.a:hover{border-color:var(--accent);background:var(--accent-soft)}
+.choice.b:hover{border-color:var(--orange);background:var(--orange-soft)}
+.under{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.under button{border:0;background:none;color:var(--accent);font-size:12px;padding:0}
+.answers{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.answers div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:var(--raise)}
+
+/* Step 3: tone */
+.tones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tone{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--raise);text-align:left;display:flex;flex-direction:column;gap:10px}
+.tone[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tone b{font-size:15px}
+.bubble{background:var(--pane);border-radius:14px 14px 14px 4px;padding:12px;font-size:13px;line-height:1.5;color:var(--ink)}
+.tone small{color:var(--muted);font-size:12px}
+
+/* Step 4: freedom */
+.group{background:var(--raise);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+.grow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.grow+.grow{border-top:1px solid var(--line)}
+.grow .lab{display:flex;flex-direction:column}
+.grow .lab small{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tl{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--raise);text-align:left;display:flex;flex-direction:column;gap:6px}
+.tl[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tl b{font-size:14px}
+.tl span{font-size:12px;color:var(--muted)}
+.tl .lv{font-family:var(--mono);font-size:11px;color:var(--accent)}
+
+/* Step 5: compile + inject */
+.compile{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:24px;align-items:start}
+.parts{display:flex;flex-direction:column;gap:10px}
+.part{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--raise);transition:.3s}
+.part .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.part .meta{flex:1;min-width:0;display:flex;flex-direction:column}
+.part .meta small{color:var(--muted);font-size:12px}
+.part .st{font-size:12px;color:var(--muted);white-space:nowrap}
+.part.wait{opacity:.45}
+.part.run .st{color:var(--accent)}
+.part.ok .st{color:var(--green)}
+.ring{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;display:inline-block;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.summary{border-radius:16px;background:var(--pane);padding:18px;display:flex;flex-direction:column;gap:12px}
+.summary h5{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;font-size:13px;gap:10px}
+.kv span{color:var(--muted)}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:10px 0 4px}
+.okmark{width:64px;height:64px;border-radius:50%;background:#34c759;display:grid;place-items:center;color:#fff;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.okmark svg{width:30px;height:30px;stroke-width:3}
+.device{width:min(560px,100%);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;box-shadow:var(--shadow)}
+.dbar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--pane);border-bottom:1px solid var(--line)}
+.dbar .lights span{width:10px;height:10px}
+.url{flex:1;text-align:center;font-size:12px;color:var(--muted);background:var(--raise);border-radius:7px;padding:4px 10px}
+.dbody{position:relative;padding:62px 16px 16px;background:var(--raise)}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--island);color:#f5f5f7;border-radius:22px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:12px;width:min(330px,calc(100% - 24px))}
+.island b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.island em{font-style:normal;color:#30d158;white-space:nowrap}
+.island .ring{border-color:rgba(255,255,255,.25);border-top-color:#30d158}
+.drow{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;background:var(--pane);margin-bottom:7px;font-size:13px}
+.drow span:last-child{color:var(--muted)}
+.drow.flag{box-shadow:inset 3px 0 0 var(--accent)}
+.appr{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;border:1px solid var(--line);margin-top:10px;font-size:13px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;transition:.3s;z-index:60;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:980px){
+  .body{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;gap:8px}
+  .side>div{min-width:200px}
+  .how{display:none}
+  .cards{grid-template-columns:1fr}
+  .split,.judge,.compile{grid-template-columns:1fr}
+  .panel{position:static}
+  .tones{grid-template-columns:1fr}
+  .trust{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lrow{grid-template-columns:auto minmax(0,1fr) auto;}
+  .lrow .num{display:none}
+}
+@media (max-width:620px){
+  body{padding-block:20px 40px}
+  .main,.sbody{padding:20px 16px}
+  .steps span:not(.on) em{display:none}
+  .steps span em{font-style:normal}
+  .rec{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}
+  .rec .v{font-size:12px;color:var(--muted)}
+  .rec.head{display:none}
+  .seg{order:3;width:100%;margin:6px 0 0}
+  .seg button{flex:1}
+  .toolbar{flex-wrap:wrap}
+  .tb-right{margin-left:auto}
+  .q{font-size:22px}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#1d1d1f"/><path d="M33.5 15.5c-2.6-3.2-14.5-4.2-17 1.6-2.8 6.4 17.4 6 15.2 13.4-1.7 5.6-12.4 5.6-16.2 2.2" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M12.3 29.6l3.3 3.6-4.6 1.1" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="15.5" r="2.6" fill="#fff"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-rule" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<header class="intro">
+  <div class="eyebrow">SwarmLoop Studio · Teach mode</div>
+  <h1>Don't build a layer. Teach it.</h1>
+  <p>SwarmLoop looks inside your connected software, suggests jobs it can take over, and learns each one from a few taps on your real examples.</p>
+  <div class="ways"><span><s>Drag and drop</s></span><span><s>Writing prompts</s></span><span>Tap examples</span><span>Pick answers</span><span>Inject</span></div>
+</header>
+
+<div class="app" id="app">
+  <div class="toolbar">
+    <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="wtitle"><svg class="mark"><use href="#m"/></svg>SwarmLoop Studio</div>
+    <div class="seg" role="tablist" aria-label="Sections">
+      <button role="tab" aria-selected="true" data-v="discover" id="t-discover">Discover</button>
+      <button role="tab" aria-selected="false" data-v="layers" id="t-layers">My layers</button>
+    </div>
+    <div class="tb-right"><span class="dot"></span><span id="sockCount">3 apps connected</span></div>
+  </div>
+  <div class="body">
+    <aside class="side">
+      <div>
+        <h3>Connected software</h3>
+        <div id="appList"></div>
+        <button class="add" id="addApp">+ Connect software</button>
+      </div>
+      <div class="how"><b>How teaching works</b>SwarmLoop reads what your software holds through its socket. You mark a few real examples and answer a few questions. The Studio compiles that into a small layer that runs inside your software.</div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?60:ms));
+const inr=v=>'₹'+Number(v).toLocaleString('en-IN');
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2400);}
+
+const APPS={
+  erp:{name:'Sandip ERP',kind:'College ERP · server socket',L:'E',bg:'#0a84ff'},
+  clinic:{name:'CareFirst Clinic',kind:'Clinic app · SDK',L:'C',bg:'#30a46c'},
+  store:{name:'Bazaar Lane Store',kind:'Online shop · connector',L:'B',bg:'#ff9f0a'}
+};
+
+/* Each scenario: what SwarmLoop found, the examples to mark, and the judgment to teach. All records are examples. */
+const SC=[
+ {id:'fees',app:'erp',title:'Fee reminders',noun:'student',
+  insight:'Students with unpaid fees past the due date. Accounts staff send these reminders by hand.',
+  s1:['57','overdue this week'],s2:['5 h','staff time last month'],
+  pLabel:'days late',pFmt:v=>v+' days',pDir:'gt',vLabel:'Amount due',vFmt:inr,
+  jLabel:'reminders already sent',jFmt:v=>String(v),opts:['First reminder','Final notice'],
+  rows:[{n:'Aarav Patil',s:'BCA · 2nd year',v:12500,p:34,j:2},{n:'Diya Kulkarni',s:'MBA · 1st year',v:0,p:0,j:0},{n:'Rohan Deshmukh',s:'B.Tech · 3rd year',v:4800,p:9,j:0},{n:'Meera Joshi',s:'B.Pharm · 4th year',v:18000,p:61,j:3},{n:'Kabir Shaikh',s:'BBA · 1st year',v:2500,p:3,j:0},{n:'Sana Inamdar',s:'B.Sc · 2nd year',v:0,p:0,j:0},{n:'Vihaan Pawar',s:'B.Tech · 2nd year',v:9600,p:21,j:1},{n:'Isha More',s:'MCA · 1st year',v:7200,p:45,j:2}],
+  msg:{Friendly:r=>`Hi ${r.n.split(' ')[0]}, a quick reminder that ${inr(r.v)} in fees is pending. You can pay in the ERP under Fees. Thank you!`,
+       Formal:r=>`Dear ${r.n}, our records show an outstanding fee balance of ${inr(r.v)}, now ${r.p} days past the due date. Kindly clear it at the earliest.`,
+       Brief:r=>`Fee due: ${inr(r.v)}, ${r.p} days late. Pay in ERP → Fees.`},
+  action:'send_notice',approver:'Accounts officer',sched:['Every Monday · 9:00','Every day · 10:00','When a due date passes']},
+ {id:'attend',app:'erp',title:'Low attendance alerts',noun:'student',
+  insight:'Students slipping below the attendance rule. HODs find out late, usually just before exams.',
+  s1:['34','below 75% now'],s2:['3 h','weekly checking'],
+  pLabel:'attendance',pFmt:v=>v+'%',pDir:'lt',vLabel:'Absent in a row',vFmt:v=>v+' days',
+  jLabel:'days absent in a row',jFmt:v=>v+' days',opts:['Mentor nudge','Call parents'],
+  rows:[{n:'Aditya Kale',s:'B.Tech · 1st year',v:2,p:68,j:2},{n:'Priya Nair',s:'BCA · 3rd year',v:0,p:92,j:0},{n:'Omkar Gaikwad',s:'B.Pharm · 2nd year',v:7,p:59,j:7},{n:'Neha Bhosale',s:'MBA · 2nd year',v:1,p:81,j:1},{n:'Farhan Qureshi',s:'B.Sc · 1st year',v:4,p:72,j:4},{n:'Tanvi Shinde',s:'BBA · 3rd year',v:0,p:77,j:0},{n:'Yash Jadhav',s:'B.Tech · 4th year',v:9,p:51,j:9},{n:'Ritika Sawant',s:'MCA · 2nd year',v:1,p:74,j:1}],
+  msg:{Friendly:r=>`Hi ${r.n.split(' ')[0]}, your attendance is ${r.p}%. Your mentor would like to help you get back above 75%. Can you meet this week?`,
+       Formal:r=>`Dear ${r.n}, your attendance stands at ${r.p}%, below the required 75%. Please meet your mentor to discuss.`,
+       Brief:r=>`Attendance ${r.p}% (needs 75%). Please see your mentor.`},
+  action:'send_notice',approver:'Head of department',sched:['Every Friday · 16:00','Every day · 18:00','When attendance drops']},
+ {id:'noshow',app:'clinic',title:'Missed appointment follow-ups',noun:'patient',
+  insight:'Patients who missed appointments and never rebooked. The front desk rarely has time to call.',
+  s1:['19','missed this week'],s2:['2 h','calls per week'],
+  pLabel:'days since missed',pFmt:v=>v+' days',pDir:'gt',vLabel:'Visit type',vFmt:v=>v,
+  jLabel:'past no-shows',jFmt:v=>String(v),opts:['Offer a new slot','Desk calls them'],
+  rows:[{n:'Anil Kumar',s:'Diabetes review',v:'Follow-up',p:3,j:0},{n:'Farah Ali',s:'Physiotherapy',v:'Session',p:0,j:0},{n:'Ravi Menon',s:'Blood pressure',v:'Follow-up',p:12,j:3},{n:'Sunita Rao',s:'Dental cleaning',v:'Routine',p:1,j:0},{n:'Imran Khan',s:'Post-surgery',v:'Follow-up',p:6,j:2},{n:'Lata Desai',s:'Eye test',v:'Routine',p:9,j:1}],
+  msg:{Friendly:r=>`Hi ${r.n.split(' ')[0]}, we missed you at your ${r.s.toLowerCase()} visit. Would you like a new slot this week? Reply YES and we'll book it.`,
+       Formal:r=>`Dear ${r.n}, you missed your ${r.s.toLowerCase()} appointment ${r.p} days ago. Please reply to schedule a new visit.`,
+       Brief:r=>`Missed visit (${r.s}). Reply YES for a new slot.`},
+  action:'send_sms',approver:'Front desk',sched:['Every day · 18:00','Every morning · 9:00','After each missed visit']},
+ {id:'tickets',app:'store',title:'Support ticket triage',noun:'ticket',
+  insight:'Customer messages that wait too long. Big orders get the same queue as small ones.',
+  s1:['42','tickets this week'],s2:['6 h','owner time'],
+  pLabel:'hours waiting',pFmt:v=>v+' h',pDir:'gt',vLabel:'Order value',vFmt:inr,
+  jLabel:'order value',jFmt:inr,opts:['Standard reply','Owner handles it'],
+  rows:[{n:'#1042 Priya S',s:'Damaged brass lamp',v:1299,p:20,j:1299},{n:'#1043 Arjun M',s:'Where is my order?',v:2450,p:30,j:2450},{n:'#1044 Neel T',s:'Thank you note',v:899,p:2,j:899},{n:'#1045 Kavya R',s:'Wrong size dhurrie',v:8600,p:14,j:8600},{n:'#1046 Dev P',s:'Bulk order question',v:42000,p:9,j:42000},{n:'#1047 Asha K',s:'Coupon not working',v:650,p:1,j:650}],
+  msg:{Friendly:r=>`Hi ${r.n.split(' ').pop()}, sorry for the wait! We're on it and will update you about "${r.s.toLowerCase()}" today.`,
+       Formal:r=>`Dear customer, thank you for contacting Bazaar Lane regarding "${r.s}". Our team will respond within 24 hours.`,
+       Brief:r=>`Got your message about "${r.s}". Update coming today.`},
+  action:'send_reply',approver:'Store owner',sched:['When a ticket arrives','Every hour','Every morning · 9:00']}
+];
+
+let view='discover',live=[];
+const TRUST=[['0','Observe','Suggests only. Nothing is sent.'],['1','Draft','Prepares messages. A person sends them.'],['2','Approve','Acts after a person approves.'],['3','Auto','Acts alone within limits.']];
+
+/* ---------- shell ---------- */
+function renderApps(){
+  $('#appList').innerHTML=Object.values(APPS).map(a=>`<div class="srow"><span class="app-ic" style="background:${a.bg}">${a.L}</span><span class="meta"><span>${esc(a.name)}</span><small>${esc(a.kind)}</small></span></div>`).join('');
+}
+$('#addApp').onclick=()=>toast('Connecting software uses the Inject Socket. It is not part of this teach demo.');
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render();});
+function render(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  view==='discover'?renderDiscover():renderLayers();
+}
+function renderDiscover(){
+  $('#main').innerHTML=`<h2>Jobs SwarmLoop can take over</h2>
+  <p class="lede">Found by looking at what your connected software holds and how often people repeat the same work. Example data.</p>
+  <div class="cards">${SC.map((s,i)=>{const a=APPS[s.app],on=live.some(l=>l.id===s.id);return `<article class="card">
+    <div class="top"><span class="app-ic" style="background:${a.bg}">${a.L}</span><span class="meta"><small>${esc(a.name)}</small><h4>${esc(s.title)}</h4></span>${on?'<span class="pill p-green" style="margin-left:auto">Live</span>':''}</div>
+    <p>${esc(s.insight)}</p>
+    <div class="stats"><div><b>${s.s1[0]}</b><span>${esc(s.s1[1])}</span></div><div><b>${s.s2[0]}</b><span>${esc(s.s2[1])}</span></div></div>
+    <button class="btn ${on?'':'primary'}" data-i="${i}">${on?'Teach again':'Teach this layer'}</button></article>`}).join('')}</div>`;
+  $('#main').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openTeach(SC[+b.dataset.i]));
+}
+function renderLayers(){
+  if(!live.length){$('#main').innerHTML=`<h2>My layers</h2><p class="lede">Layers you have taught and injected.</p><div class="empty"><b>No layers yet</b><br>Pick a job in Discover and teach it with a few taps.<br><br><button class="btn primary" id="goD">Go to Discover</button></div>`;$('#goD').onclick=()=>{view='discover';render();};return;}
+  $('#main').innerHTML=`<h2>My layers</h2><p class="lede">Running inside your software. Numbers are simulated for this demo.</p>
+  <div class="lrows">${live.map(l=>{const a=APPS[l.app];return `<div class="lrow"><span class="app-ic" style="background:${a.bg}">${a.L}</span><span class="meta"><b>${esc(l.title)}</b><small>${esc(a.name)} · ${esc(l.sched)} · ${esc(TRUST[l.trust][1])}</small></span>
+    <span class="num"><b>${l.handled}%</b><span>handled locally</span></span><span class="num"><b>${l.size}</b><span>package</span></span><span class="num"><b>${l.speed}</b><span>per case</span></span><span class="pill p-green">Live</span></div>`;}).join('')}</div>
+  <div class="learn"><h4>Learn Loop</h4><ul>${live.map(l=>`<li>${esc(l.title)}: unsure cases go to ${esc(l.approver.toLowerCase())}. Each answer is learned and the layer recompiles itself.</li>`).join('')}</ul></div>`;
+}
+
+/* ---------- teach flow ---------- */
+const STEPS=['Show examples','Teach decisions','Pick the words','Set freedom','Compile & inject'];
+let T=null;
+function openTeach(s){
+  T={s,step:0,mark:{},ans:{},jIdx:0,tone:'Friendly',sched:s.sched[0],trust:2};
+  const el=document.createElement('section');el.className='sheet';el.id='sheet';el.setAttribute('aria-label','Teach '+s.title);
+  $('#app').appendChild(el);drawSheet();
+}
+function closeTeach(){ $('#sheet')?.remove();T=null;render(); }
+addEventListener('keydown',e=>{if(e.key==='Escape'&&T&&T.step<4)closeTeach();});
+
+function drawSheet(){
+  const s=T.s,a=APPS[s.app];
+  $('#sheet').innerHTML=`<div class="shead"><div class="ttl"><span class="app-ic" style="background:${a.bg}">${a.L}</span><b>Teach: ${esc(s.title)}</b></div>
+    <div class="steps">${STEPS.map((n,i)=>`<span class="${i===T.step?'on':i<T.step?'done':''}"><i>${i<T.step?'✓':i+1}</i><em>${n}</em></span>`).join('')}</div>
+    <button class="xbtn" id="xT" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="sbody" id="sb"></div>
+    <div class="sfoot"><span class="hintx" id="hint"></span><div style="display:flex;gap:8px"><button class="btn" id="back">Back</button><button class="btn primary" id="next">Continue</button></div></div>`;
+  $('#xT').onclick=closeTeach;
+  $('#back').onclick=()=>{if(T.step>0){T.step--;drawSheet();}};
+  $('#back').disabled=T.step===0||T.step===4;
+  $('#next').onclick=()=>{T.step++;drawSheet();};
+  [step1,step2,step3,step4,step5][T.step]();
+}
+
+/* Step 1: tap ✓ / ✗ on real records; the rule is inferred live */
+function infer(){
+  const s=T.s,inc=s.rows.filter((r,i)=>T.mark[i]==='y'),exc=s.rows.filter((r,i)=>T.mark[i]==='n');
+  if(!inc.length)return null;
+  const thr=s.pDir==='gt'?Math.min(...inc.map(r=>r.p)):Math.max(...inc.map(r=>r.p));
+  const hit=r=>s.pDir==='gt'?r.p>=thr:r.p<=thr;
+  const conflicts=exc.filter(hit);
+  const marked=inc.length+exc.length;
+  const conf=Math.round(Math.min(1,marked/5)*(conflicts.length?60:100));
+  return {thr,hit,conflicts,marked,conf};
+}
+function step1(){
+  const s=T.s,R=infer();
+  $('#sb').innerHTML=`<h2 class="q">Which ${s.noun}s should this layer handle?</h2>
+  <p class="qsub">Tap <b>✓</b> for ones it should handle and <b>✗</b> for ones it should skip. Four or five taps is usually enough. These are real-looking records from ${esc(APPS[s.app].name)}, shown as examples.</p>
+  <div class="split"><div class="rows">
+    <div class="rec head"><span>${esc(s.noun)}</span><span>${esc(s.vLabel)}</span><span>${esc(s.pLabel)}</span><span>Handle?</span></div>
+    ${s.rows.map((r,i)=>{const m=T.mark[i],pred=!m&&R?(R.hit(r)?'pred-y':'pred-n'):'';return `<div class="rec ${pred}"><span class="who"><b>${esc(r.n)}</b><small>${esc(r.s)}${pred?` · <span class="ghost">${pred==='pred-y'?'would handle':'would skip'}</span>`:''}</small></span>
+      <span class="v">${esc(s.vFmt(r.v))}</span><span class="v">${esc(s.pFmt(r.p))}</span>
+      <span class="yn"><button class="y" aria-pressed="${m==='y'}" aria-label="Handle ${esc(r.n)}" data-y="${i}"><svg class="i"><use href="#i-check"/></svg></button><button class="n" aria-pressed="${m==='n'}" aria-label="Skip ${esc(r.n)}" data-n="${i}"><svg class="i"><use href="#i-x"/></svg></button></span></div>`;}).join('')}
+  </div>
+  <aside class="panel"><h5>What SwarmLoop learned</h5>
+    ${R?`<div class="rule">Handle a ${esc(s.noun)} when <em>${esc(s.pLabel)}</em> is ${s.pDir==='gt'?'at least':'at most'} <em>${esc(s.pFmt(R.thr))}</em></div>
+      <div class="meter"><i style="width:${R.conf}%"></i></div><div class="mrow"><span>Confidence</span><span>${R.conf}%</span></div>
+      <div class="mrow"><span>Examples marked</span><span>${R.marked} of ${s.rows.length}</span></div>
+      <div class="mrow"><span>Would handle now</span><span>${s.rows.filter(R.hit).length} ${s.noun}s</span></div>
+      ${R.conflicts.length?`<div class="warn">${esc(R.conflicts.map(r=>r.n).join(', '))} ${R.conflicts.length>1?'are':'is'} marked ✗ but fits this rule. Mark one more example to settle it.</div>`:''}
+      <p class="note">Unmarked rows show what the layer would do. Green edge means it would handle them.</p>`
+     :`<div class="rule" style="color:var(--muted)">Mark your first ✓ to start.</div><p class="note">SwarmLoop compares the ones you include with the ones you skip and finds the pattern.</p>`}
+  </aside></div>`;
+  $('#sb').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const i=b.dataset.y;T.mark[i]=T.mark[i]==='y'?undefined:'y';step1();});
+  $('#sb').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const i=b.dataset.n;T.mark[i]=T.mark[i]==='n'?undefined:'n';step1();});
+  const ok=R&&R.marked>=4&&!R.conflicts.length;
+  $('#next').disabled=!ok;
+  $('#hint').textContent=ok?'Pattern found. Continue to teach decisions.':R&&R.conflicts.length?'Some examples disagree. Mark one more.':'Mark at least 4 examples, with at least one ✓.';
+}
+
+/* Step 2: one case at a time, pick the right action */
+function learnJ(){
+  const s=T.s,ents=Object.entries(T.ans).map(([i,a])=>({r:s.rows[i],a}));
+  const A=ents.filter(e=>e.a===0).map(e=>e.r.j),B=ents.filter(e=>e.a===1).map(e=>e.r.j);
+  if(!A.length||!B.length)return {n:ents.length,k:null};
+  const maxA=Math.max(...A),minB=Math.min(...B);
+  return {n:ents.length,k:minB,clean:maxA<minB};
+}
+function step2(){
+  const s=T.s,R=infer(),cases=s.rows.map((r,i)=>({r,i})).filter(c=>R.hit(c.r));
+  const left=cases.filter(c=>T.ans[c.i]===undefined),cur=left[0],L=learnJ();
+  $('#sb').innerHTML=`<h2 class="q">What should happen for each ${esc(s.noun)}?</h2>
+  <p class="qsub">Pick the action you would take. SwarmLoop learns when to use each one.</p>
+  <div class="judge"><div class="stack">${cur?`<div class="jcard"><div class="nm">${esc(cur.r.n)}</div><div class="note">${esc(cur.r.s)}</div>
+      <div class="facts"><div><span>${esc(s.pLabel)}</span><b>${esc(s.pFmt(cur.r.p))}</b></div><div><span>${esc(s.jLabel)}</span><b>${esc(s.jFmt(cur.r.j))}</b></div></div>
+      <div class="choices"><button class="choice a" data-a="0">${esc(s.opts[0])}</button><button class="choice b" data-a="1">${esc(s.opts[1])}</button></div>
+      <div class="under"><span>${cases.length-left.length+1} of ${cases.length}</span><button id="skipC">Not sure, skip</button></div></div>`
+    :`<div class="jcard"><div class="nm">All cases answered</div><p class="note">Continue, or go back and change an answer by marking examples again.</p></div>`}</div>
+  <aside class="panel"><h5>What SwarmLoop learned</h5>
+    ${L.k!==null?`<div class="rule">${esc(s.opts[1])} when <em>${esc(s.jLabel)}</em> is at least <em>${esc(s.jFmt(L.k))}</em>. Otherwise ${esc(s.opts[0].toLowerCase())}.</div>
+      ${L.clean?'<span class="pill p-green">Your answers agree with each other</span>':'<div class="warn">Some answers point both ways. Unsure cases will go to a person.</div>'}`
+      :`<div class="rule" style="color:var(--muted)">Answer cases with both options to see the pattern.</div>`}
+    <div class="answers">${Object.entries(T.ans).map(([i,a])=>`<div><span>${esc(s.rows[i].n)}</span><b>${esc(a===null?'Skipped':s.opts[a])}</b></div>`).join('')}</div>
+  </aside></div>`;
+  $('#sb').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{T.ans[cur.i]=+b.dataset.a;step2();});
+  const sk=$('#skipC');if(sk)sk.onclick=()=>{T.ans[cur.i]=null;step2();};
+  const ok=L.k!==null;
+  $('#next').disabled=!ok;
+  $('#hint').textContent=ok?'Decision learned. Continue to pick the words.':'Use both options at least once.';
+}
+
+/* Step 3: pick a writing style from finished examples */
+function step3(){
+  const s=T.s,R=infer(),r=s.rows.find(R.hit);
+  $('#sb').innerHTML=`<h2 class="q">Which message sounds like you?</h2>
+  <p class="qsub">Each one is written for ${esc(r.n)}. Pick a style; every message the layer writes will follow it.</p>
+  <div class="tones">${Object.keys(s.msg).map(k=>`<button class="tone" aria-pressed="${T.tone===k}" data-t="${k}"><b>${k}</b><div class="bubble">${esc(s.msg[k](r))}</div><small>${k==='Friendly'?'Warm and personal':k==='Formal'?'Official and polite':'Short and direct'}</small></button>`).join('')}</div>`;
+  $('#sb').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{T.tone=b.dataset.t;step3();});
+  $('#next').disabled=false;$('#hint').textContent='You can change the style any time later.';
+}
+
+/* Step 4: when it runs and how much freedom it has */
+function step4(){
+  const s=T.s;
+  $('#sb').innerHTML=`<h2 class="q">When should it run, and how free is it?</h2>
+  <p class="qsub">Start careful. You can give the layer more freedom once it proves itself.</p>
+  <div class="group"><div class="grow"><span class="lab"><b>When</b><small>Pick one</small></span><div class="chips">${s.sched.map(c=>`<button class="chip" aria-pressed="${T.sched===c}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+    <div class="grow"><span class="lab"><b>Asks before acting</b><small>Who approves when approval is needed</small></span><span class="pill p-blue">${esc(s.approver)}</span></div>
+    <div class="grow"><span class="lab"><b>Can use</b><small>Only these actions in ${esc(APPS[s.app].name)}</small></span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill p-grey">read ${esc(s.noun)}s</span><span class="pill p-grey">${esc(s.action)}</span></span></div></div>
+  <div class="trust">${TRUST.map((t,i)=>`<button class="tl" aria-pressed="${T.trust===i}" data-l="${i}"><span class="lv">Level ${t[0]}</span><b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>`;
+  $('#sb').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{T.sched=b.dataset.c;step4();});
+  $('#sb').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{T.trust=+b.dataset.l;step4();});
+  $('#next').disabled=false;$('#next').textContent='Compile';$('#hint').textContent='New layers usually start at Approve.';
+}
+
+/* Step 5: compile into small parts, then inject */
+async function step5(){
+  const s=T.s,R=infer(),L=learnJ(),a=APPS[s.app];
+  const parts=[
+    ['i-rule','var(--accent-soft)','var(--accent)','Rule',`${s.pLabel} ${s.pDir==='gt'?'≥':'≤'} ${s.pFmt(R.thr)}`,'0.2 KB'],
+    ['i-brain','var(--purple-soft)','var(--purple)','Decision model',`${s.opts[1]} when ${s.jLabel} ≥ ${s.jFmt(L.k)}`,'0.6 MB'],
+    ['i-pen','var(--orange-soft)','var(--orange)','Writer',`${T.tone} template + small local language model`,'1.1 MB'],
+    ['i-shield','var(--green-soft)','var(--green)','Checks','Names, amounts and rule match before sending','0.1 KB']];
+  $('#next').hidden=true;$('#back').disabled=true;$('#hint').textContent='Compiling. Nothing leaves your software.';
+  $('#sb').innerHTML=`<h2 class="q">Compiling your layer</h2><p class="qsub">Your examples and answers become small parts that run inside ${esc(a.name)}. No outside AI at run time.</p>
+  <div class="compile"><div class="parts">${parts.map((p,i)=>`<div class="part wait" id="pt${i}"><span class="ic" style="background:${p[1]};color:${p[2]}"><svg class="i"><use href="#${p[0]}"/></svg></span><span class="meta"><b>${p[3]}</b><small>${esc(p[4])}</small></span><span class="st">Waiting</span></div>`).join('')}</div>
+  <aside class="summary" id="sum"><h5>Layer summary</h5>
+    <div class="kv"><span>Layer</span><b>${esc(s.title)}</b></div><div class="kv"><span>Runs</span><b>${esc(T.sched)}</b></div><div class="kv"><span>Freedom</span><b>Level ${T.trust} · ${TRUST[T.trust][1]}</b></div>
+    <div class="kv"><span>Package size</span><b id="sz">…</b></div><div class="kv"><span>Your examples passed</span><b id="tp">…</b></div><div class="kv"><span>Speed per case</span><b id="sp">…</b></div></aside></div>`;
+  for(let i=0;i<parts.length;i++){const el=$('#pt'+i);el.classList.remove('wait');el.classList.add('run');el.querySelector('.st').innerHTML='<span class="ring"></span> Compiling';await sleep(650);el.classList.replace('run','ok');el.querySelector('.st').textContent='✓ '+parts[i][5];}
+  const total=Object.keys(T.mark).length+Object.values(T.ans).filter(v=>v!==null).length;
+  $('#sz').textContent='1.8 MB';$('#tp').textContent=`${total} of ${total}`;$('#sp').textContent='4 ms';
+  await sleep(300);
+  $('#hint').textContent='Ready. Injecting uses the socket already connected to '+a.name+'.';
+  const nx=$('#next');nx.hidden=false;nx.disabled=false;nx.textContent='Inject into '+a.name;
+  nx.onclick=()=>inject();
+}
+async function inject(){
+  const s=T.s,a=APPS[s.app],R=infer(),rows=s.rows.filter(R.hit);
+  $('#next').disabled=true;$('#next').innerHTML='<span class="ring" style="border-top-color:#fff"></span> Injecting';
+  await sleep(900);
+  live=live.filter(l=>l.id!==s.id);live.unshift({id:s.id,app:s.app,title:s.title,sched:T.sched,trust:T.trust,approver:s.approver,handled:94,size:'1.8 MB',speed:'4 ms'});
+  $('#sb').innerHTML=`<div class="done"><div class="okmark"><svg class="i"><use href="#i-check"/></svg></div><h2 class="q" style="margin:0">${esc(s.title)} is live in ${esc(a.name)}</h2>
+   <p class="qsub" style="margin:0 auto">Taught with ${Object.keys(T.mark).length} examples and ${Object.values(T.ans).filter(v=>v!==null).length} answers. This is how it looks inside the app.</p>
+   <div class="device"><div class="dbar"><div class="lights" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">${esc(a.name)}</div></div>
+    <div class="dbody"><div class="island"><span class="ring"></span><b>${esc(s.title)}</b><em>${rows.length} found</em></div>
+     ${rows.slice(0,3).map(r=>`<div class="drow flag"><span>${esc(r.n)}</span><span>${esc(s.pFmt(r.p))}</span></div>`).join('')}
+     ${T.trust===2?`<div class="appr"><span><b>${esc(s.approver)}:</b> approve ${rows.length} messages?</span><span style="display:flex;gap:6px"><button class="btn" id="dec">Review</button><button class="btn primary" id="apv">Approve</button></span></div>`:`<p class="note" style="margin:10px 0 0">${TRUST[T.trust][1]} mode: ${esc(TRUST[T.trust][2].toLowerCase())}</p>`}
+    </div></div><p class="note">Simulated demo. Records are examples.</p></div>`;
+  const apv=$('#apv');if(apv){apv.onclick=()=>{apv.closest('.appr').innerHTML=`<span>✓ Approved. ${rows.length} messages sent through ${esc(a.name)}.</span>`;toast('Sent through the app. Logged for audit.');};$('#dec').onclick=()=>toast('Review would open each message here.');}
+  $('#back').hidden=true;
+  const nx=$('#next');nx.disabled=false;nx.textContent='Done';nx.onclick=()=>{view='layers';closeTeach();};
+  $('#hint').textContent='Unsure cases will go to '+s.approver.toLowerCase()+' and be learned.';
+}
+
+renderApps();render();
+</script>
+
+</body>
+</html>
