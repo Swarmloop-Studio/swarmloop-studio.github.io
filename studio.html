@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>SwarmLoop Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: matches the SwarmLoop Studio landing page — quiet monochrome, serif headings, grotesk UI, hairlines — around one app window */
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --window:#ffffff; --pane:#f5f5f4; --raise:#ffffff; --ink:#111111; --muted:#6b6b6b; --faint:#b9b9b6;
+  --line:#e7e7e4; --glass:rgba(255,255,255,.86);
+  --accent:#2f6fec; --accent-soft:rgba(47,111,236,.10); --on-accent:#ffffff;
+  --orange:#c76a00; --orange-soft:rgba(240,140,20,.12);
+  --green:#23864a; --green-soft:rgba(35,160,80,.11);
+  --purple:#8a45c4; --purple-soft:rgba(150,80,210,.11);
+  --island:#111111; --island-ink:#f5f5f4;
+  --mark:#111111; --mark-ink:#ffffff;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 16px 48px rgba(0,0,0,.06);
+  --font:"Geist",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Newsreader","Iowan Old Style","Georgia",serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 72px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Nav, same as the landing page */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+nav.top .in{max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand svg{width:28px;height:28px;flex:none}
+.brand b{font-weight:600;font-size:15px;letter-spacing:-.01em}
+.brand small{font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);padding:1px 7px;border-radius:999px}
+.links{display:flex;gap:22px;font-size:13px}
+.links a{text-decoration:none;color:var(--muted)}
+.links a:hover,.links a[aria-current="page"]{color:var(--ink)}
+.pillbtn{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;text-decoration:none;background:var(--ink);color:var(--bg)}
+.pillbtn:hover{opacity:.86}
+
+/* Intro */
+.intro{max-width:760px;margin:0 auto;padding-block:56px 40px;text-align:center}
+.eyebrow{font-size:15px;font-weight:500}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5.6vw,58px);line-height:1.06;letter-spacing:-.02em;margin:12px auto 16px;max-width:16ch;text-wrap:balance}
+.intro p{font-size:17px;color:var(--muted);margin:0 auto;max-width:54ch;text-wrap:balance}
+
+/* Window */
+.app{max-width:1320px;margin:0 auto;background:var(--window);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden;position:relative}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.lights{display:flex;gap:8px;margin-right:6px}
+.lights span{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.wtitle{font-weight:600;display:flex;align-items:center;gap:6px}
+.wtitle small{color:var(--muted);font-weight:400}
+.seg{display:inline-flex;gap:2px;background:transparent;border:0;padding:0;margin:0 auto}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected="true"]{background:var(--pane);color:var(--ink)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.status{display:flex;align-items:center;gap:8px;min-width:220px;max-width:300px;height:30px;padding:0 12px;border-radius:8px;background:var(--pane);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.status.run .dot{background:var(--green);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:999px;border:0;background:var(--pane);font-size:13px;font-weight:500}
+.btn:hover{background:var(--line)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.primary:hover{opacity:.86;background:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.view[hidden]{display:none!important}
+.build{display:grid;grid-template-columns:232px minmax(0,1fr) 288px;min-height:660px}
+
+/* Sidebar */
+.side{background:var(--pane);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.side h3{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 8px 6px}
+.mylayers{display:flex;flex-direction:column;gap:2px}
+.mylayers button{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 8px;border-radius:7px;text-align:left;font-size:13px}
+.mylayers button[aria-current="true"]{background:var(--ink);color:var(--bg)}
+.mylayers button:not([aria-current="true"]):hover{background:var(--line)}
+.licon{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+.palette{display:flex;flex-direction:column;gap:14px}
+.pgroup{display:flex;flex-direction:column;gap:4px}
+.block{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:var(--raise);border:1px solid var(--line);font-size:13px;cursor:grab;user-select:none;text-align:left;width:100%}
+.block:hover{border-color:var(--faint)}
+.block:active{cursor:grabbing}
+.chip-i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none}
+.t-trigger{color:var(--orange);background:var(--orange-soft)}
+.t-agent{color:var(--accent);background:var(--accent-soft)}
+.t-tool{color:var(--green);background:var(--green-soft)}
+.t-guard{color:var(--purple);background:var(--purple-soft)}
+.hint{font-size:12px;color:var(--muted);margin:0 8px}
+
+/* Canvas */
+.canvas{display:flex;flex-direction:column;min-width:0;background:var(--window);
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px}
+.chead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 24px 4px}
+.chead h2{margin:0;font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.01em;line-height:1.15}
+.chead p{margin:2px 0 0;color:var(--muted);font-size:13px;max-width:60ch}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--pane);border:1px solid var(--line);color:var(--muted)}
+.lane-wrap{flex:1;overflow-x:auto;padding:28px 24px 8px}
+.lane{position:relative;display:flex;align-items:flex-start;gap:0;min-height:230px;padding-bottom:96px;width:max-content;min-width:100%}
+.lane.drop-end::after{content:"";width:3px;height:96px;border-radius:2px;background:var(--accent);margin-left:8px}
+.empty-lane{margin:auto;color:var(--muted);text-align:center;padding:40px;border:1.5px dashed var(--faint);border-radius:14px;max-width:360px}
+.node{position:relative;width:150px;flex:none;text-align:left;background:var(--raise);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s,border-color .2s}
+.node:hover{transform:translateY(-2px)}
+.node[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.node.drop-before::before{content:"";position:absolute;left:-16px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--accent)}
+.node .kind{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:6px}
+.node .name{font-weight:600;font-size:14px;line-height:1.25}
+.node .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node.active{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+.node.done .kind::after{content:"✓";color:var(--green);margin-left:auto;font-size:13px}
+.node.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.link{width:34px;flex:none;align-self:center;margin-top:-4px;height:2px;background:var(--faint);position:relative}
+.link::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid var(--faint);border-right:0}
+.arc{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.arc path{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 5;opacity:.7}
+.arc.looping path{animation:dash .6s linear infinite;opacity:1}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.arc text{fill:var(--accent);font-size:12px;font-weight:500;font-family:var(--font)}
+.arc polygon{fill:var(--accent);opacity:.8}
+
+.ask{margin:8px 24px 22px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.ask .spark{color:var(--accent)}
+.ask input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:15px;padding:6px 0}
+.ask input::placeholder{color:var(--faint)}
+
+/* Inspector */
+.insp{border-left:1px solid var(--line);background:var(--pane);padding:18px 16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.insp h3{margin:0;font-size:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.flabel{font-size:12px;font-weight:500;color:var(--muted)}
+.input,select.input,textarea.input{width:100%;border:1px solid var(--line);background:var(--raise);border-radius:8px;padding:7px 10px;font-size:13px}
+textarea.input{min-height:84px;resize:vertical;line-height:1.45}
+.group{background:var(--raise);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;font-size:13px}
+.row+.row{border-top:1px solid var(--line)}
+.row .rs{font-size:12px;color:var(--muted)}
+.switch{position:relative;width:38px;height:23px;flex:none;appearance:none;-webkit-appearance:none;border-radius:999px;background:var(--faint);transition:background .2s;cursor:pointer;margin:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch:checked{background:var(--ink)}
+.switch:checked::after{transform:translateX(15px)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--raise)}
+.stepper button{border:0;background:transparent;width:28px;height:26px;font-size:16px}
+.stepper span{min-width:28px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.danger{color:#e5484d;border:0;background:transparent;padding:6px 0;font-weight:500;display:flex;align-items:center;gap:6px;font-size:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* Compile + trust */
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill.ok{color:var(--green);background:var(--green-soft);border-color:transparent}
+.pill.warn{color:var(--orange);background:var(--orange-soft);border-color:transparent}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.compto{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
+.compto b{font-size:13.5px}
+.compto span{font-size:12px;color:var(--muted)}
+.csteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.csteps li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.csteps li.on,.csteps li.ok{color:var(--ink)}
+.cdot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:10px}
+.csteps li.on .cdot{border-top-color:var(--accent);animation:spin .8s linear infinite}
+.csteps li.ok .cdot{background:#34c759;border-color:#34c759;color:#fff}
+.trust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.itrust{font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.18);white-space:nowrap;flex:none}
+.trustbar{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.seg.tseg{margin:0;align-self:flex-start;flex-wrap:wrap}
+
+/* Inject Socket */
+.sock{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;padding:28px;min-height:660px}
+.sock h2{margin:0;font-size:28px;letter-spacing:-.02em}
+.sock .lp{margin:4px 0 18px;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--pane);text-align:left;width:100%}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--raise)}
+.opt .meta,.crow .meta{flex:1;min-width:0;display:flex;flex-direction:column}
+.opt .t,.crow .t{font-weight:600;font-size:14px}
+.opt .s,.crow .s{font-size:12px;color:var(--muted)}
+.sock-right{display:flex;flex-direction:column;gap:22px;min-width:0}
+.detail{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--raise)}
+.detail h3{margin:0;font-size:18px}
+.howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.snip{position:relative;background:var(--pane);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.snip pre{margin:0;padding:14px 16px;padding-right:80px;font-family:var(--mono);font-size:12.5px;line-height:1.6}
+.snip .copy{position:absolute;top:8px;right:8px}
+.conn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lensbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:16px;border-radius:12px;background:var(--pane)}
+.lensbox span{color:var(--muted);font-size:13px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+h3.minor{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+.connlist{display:flex;flex-direction:column;gap:6px}
+.crow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--pane)}
+.okdot{font-size:12px;font-weight:500;color:var(--green);display:flex;align-items:center;gap:6px}
+.okdot::before{content:"";width:7px;height:7px;border-radius:50%;background:#34c759}
+@media (max-width:1040px){.sock{grid-template-columns:1fr}}
+@media (max-width:640px){.sock{padding:20px 16px}.conn{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:500;font-size:12px}
+/* Library (unused) */
+.lib{padding:28px 28px 36px;min-height:660px}
+.lib-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.lib-head h2,.live h2{margin:0;font-family:var(--serif);font-weight:400;font-size:34px;letter-spacing:-.015em;line-height:1.1}
+.lib-head p,.live .lp{margin:4px 0 0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.lcard{display:flex;gap:14px;padding:16px;border-radius:16px;background:var(--pane);border:1px solid var(--line);align-items:flex-start}
+.squircle{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.squircle svg{width:26px;height:26px}
+.lcard .meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lcard .t{font-weight:600}
+.lcard .by{font-size:12px;color:var(--muted)}
+.lcard .d{font-size:13px;color:var(--muted);margin-top:2px}
+.lcard .foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+.get{border:0;background:var(--raise);color:var(--accent);font-weight:700;font-size:13px;padding:5px 16px;border-radius:999px;letter-spacing:.02em}
+.get:hover{background:var(--accent-soft)}
+.stars{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Live */
+.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;padding:28px;min-height:660px}
+.livelist{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--pane);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.lrow[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lrow .meta{flex:1;min-width:0}
+.lrow .t{font-weight:600}
+.lrow .s{font-size:12px;color:var(--muted)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);border:1.5px dashed var(--faint);border-radius:16px;margin-top:18px}
+
+/* Device preview with island */
+.device{border-radius:16px;border:1px solid var(--line);background:var(--raise);overflow:hidden;box-shadow:var(--shadow)}
+.dbar{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--pane)}
+.dbar .lights span{width:10px;height:10px}
+.url{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--muted);background:var(--raise);border-radius:7px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbody{position:relative;padding:64px 18px 18px;min-height:340px}
+.dbody h4{margin:0 0 4px;font-size:18px}
+.dbody .dsub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.drow{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--pane);margin-bottom:8px;font-size:13px}
+.drow span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.drow.flag{box-shadow:inset 3px 0 0 var(--accent)}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--island);color:var(--island-ink);border-radius:22px;padding:8px 14px;display:flex;flex-direction:column;gap:8px;width:min(300px,calc(100% - 24px));cursor:pointer;border:0;text-align:left;transition:width .35s cubic-bezier(.3,1.3,.5,1),border-radius .35s;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.island.open{width:min(380px,calc(100% - 24px));border-radius:26px;padding:14px 16px}
+.island .ihead{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;min-width:0}
+.island .ihead b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.island .ihead em{font-style:normal;margin-left:auto;color:#30d158;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ring{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#30d158;animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.isteps{display:none;flex-direction:column;gap:6px;font-size:12px}
+.island.open .isteps{display:flex}
+.istep{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.5)}
+.istep.on{color:#fff}
+.istep.ok{color:rgba(255,255,255,.8)}
+.istep i{font-style:normal;width:14px;text-align:center;color:#30d158}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--window);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);border:1px solid var(--line);animation:rise .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{transform:translateY(24px) scale(.97);opacity:0}}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.shead h3{margin:0;font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:-.01em}
+.xbtn{border:0;width:28px;height:28px;border-radius:50%;background:var(--pane);display:grid;place-items:center;color:var(--muted)}
+.sbody{padding:8px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.appt{border:1px solid var(--line);background:var(--pane);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;align-items:flex-start}
+.appt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--raise)}
+.appt .squircle{width:38px;height:38px;border-radius:10px;font-weight:700;font-size:16px}
+.appt .t{font-weight:600;font-size:13px;line-height:1.25}
+.appt .s{font-size:11px;color:var(--muted)}
+.sfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:var(--pane)}
+.progress{display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 10px;text-align:center}
+.bigring{width:56px;height:56px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.okmark{width:56px;height:56px;border-radius:50%;background:#34c759;color:#fff;display:grid;place-items:center}
+.okmark svg{width:28px;height:28px;stroke-width:3}
+
+/* Explainer */
+.how{max-width:1320px;margin:40px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.how div{background:#fafaf9;border:1px solid var(--line);border-radius:14px;padding:20px 18px}
+.how b{display:block;font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.2;margin-bottom:6px}
+.how span{color:var(--muted);font-size:13px}
+.how code{font-family:var(--mono);font-size:12px;background:var(--pane);padding:1px 5px;border-radius:5px}
+.how .n{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:6px;display:block}
+
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--island);color:var(--island-ink);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;transition:.3s;z-index:60;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1040px){
+  .links{display:none}
+  .build{grid-template-columns:1fr}
+  .side{border-right:0;border-bottom:1px solid var(--line)}
+  .palette{flex-direction:row;overflow-x:auto;gap:12px;padding-bottom:4px}
+  .pgroup{min-width:170px}
+  .insp{border-left:0;border-top:1px solid var(--line)}
+  .live{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{padding-block:24px 40px}
+  .status{min-width:0;flex:1}
+  .seg{order:3;width:100%;margin:0}
+  .seg button{flex:1}
+  .tb-right{margin-left:auto}
+  .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro p{font-size:16px}
+  .lib,.live{padding:20px 16px}
+  .chead,.lane-wrap{padding-left:16px;padding-right:16px}
+  .ask{margin:8px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-trigger" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-agent" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+  <symbol id="i-guard" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+  <symbol id="i-inject" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></symbol>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="24" style="fill:var(--mark)"/>
+    <path d="M33.5 15.5c-2.6-3.2-14.5-4.2-17 1.6-2.8 6.4 17.4 6 15.2 13.4-1.7 5.6-12.4 5.6-16.2 2.2" fill="none" style="stroke:var(--mark-ink)" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M12.3 29.6l3.3 3.6-4.6 1.1" fill="none" style="stroke:var(--mark-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="33.5" cy="15.5" r="2.6" style="fill:var(--mark-ink)"/>
+  </symbol>
+</svg>
+
+<nav class="top">
+  <div class="in">
+    <a class="brand" href="index.html" aria-label="SwarmLoop Studio home"><svg><use href="#mark"/></svg><b>SwarmLoop Studio</b><small>AI Layer</small></a>
+    <div class="links">
+      <a href="index.html">Overview</a>
+      <a href="#app" aria-current="page">Studio</a>
+      <a href="architecture.html">Architecture</a>
+    </div>
+    <a class="pillbtn" href="index.html">Back to overview</a>
+  </div>
+</nav>
+
+<header class="intro">
+  <div class="eyebrow">SwarmLoop Studio · Prototype</div>
+  <h1>Build a layer. Drop it into any app.</h1>
+  <p>Design an AI Layer by dragging blocks or describing it in a sentence, then inject it into software with one click.</p>
+</header>
+
+<div class="app" id="app">
+  <div class="toolbar">
+    <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="wtitle"><svg class="i"><use href="#i-layers"/></svg>SwarmLoop Studio</div>
+    <div class="seg" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-build" aria-selected="true" data-view="build">Build</button>
+      <button role="tab" id="tab-socket" aria-selected="false" data-view="socket">Inject Socket</button>
+      <button role="tab" id="tab-live" aria-selected="false" data-view="live">Live</button>
+    </div>
+    <div class="tb-right">
+      <div class="status" id="status" aria-live="polite"><span class="dot"></span><span id="statusText">Ready</span></div>
+      <button class="btn" id="runBtn" title="Preview the loop"><svg class="i"><use href="#i-play"/></svg>Preview</button>
+      <button class="btn" id="compileBtn"><svg class="i"><use href="#i-layers"/></svg>Compile</button>
+      <button class="btn primary" id="injectBtn"><svg class="i"><use href="#i-inject"/></svg>Inject</button>
+    </div>
+  </div>
+
+  <!-- BUILD -->
+  <section class="view build" id="view-build">
+    <aside class="side">
+      <div>
+        <h3>My layers</h3>
+        <div class="mylayers" id="myLayers"></div>
+      </div>
+      <div>
+        <h3>Blocks</h3>
+        <div class="palette" id="palette"></div>
+      </div>
+      <p class="hint">Drag a block onto the canvas, or tap it to add it at the end.</p>
+    </aside>
+
+    <div class="canvas">
+      <div class="chead">
+        <div>
+          <h2 id="layerTitle">Layer</h2>
+          <p id="layerDesc"></p>
+        </div>
+        <div class="pills"><span class="pill" id="compPill">Not compiled yet</span><span class="pill"><svg class="i"><use href="#i-loop"/></svg><span id="roundPill">Max 3 rounds</span></span></div>
+      </div>
+      <div class="lane-wrap" id="laneWrap">
+        <div class="lane" id="lane"></div>
+      </div>
+      <form class="ask" id="askForm" autocomplete="off">
+        <svg class="i spark"><use href="#i-agent"/></svg>
+        <input id="askInput" placeholder="Describe a layer, e.g. “Reply to customer complaints and refund damaged orders”" aria-label="Describe a layer">
+        <button class="btn primary" type="submit">Create</button>
+      </form>
+    </div>
+
+    <aside class="insp" id="insp"></aside>
+  </section>
+
+  <!-- INJECT SOCKET -->
+  <section class="view sock" id="view-socket" hidden>
+    <div class="sock-left">
+      <h2>Inject Socket</h2>
+      <p class="lp">Add the SwarmLoop socket to your software once. After that, every layer you build injects with one click, and your users install nothing.</p>
+      <div class="opts" id="sockOpts" role="radiogroup" aria-label="Type of software"></div>
+    </div>
+    <div class="sock-right">
+      <div class="detail" id="sockDetail"></div>
+      <div>
+        <h3 class="minor">Connected software</h3>
+        <div class="connlist" id="connList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section class="view live" id="view-live" hidden>
+    <div>
+      <h2>Live in apps</h2>
+      <p class="lp">Every layer you have injected, and where it runs.</p>
+      <div id="liveList"></div>
+    </div>
+    <div id="livePreview"></div>
+  </section>
+</div>
+
+<section class="how" aria-label="How injection works">
+  <div><span class="n">Step 1</span><b>Build a layer</b><span>Connect triggers, AI steps, actions and guards. Or type what you want and the Studio drafts the layer for you.</span></div>
+  <div><span class="n">Step 2</span><b>Inject with one click</b><span>First, use <b>Inject Socket</b> to add the socket to your software once: a script line, a ready connector, an SDK, a plugin or the Lens extension. Then pick the software and press Inject. End users install nothing.</span></div>
+  <div><span class="n">Step 3</span><b>It runs inside the app</b><span>The layer appears as a small live island in the app. It can only use the actions you allowed, and it pauses for a person before risky actions.</span></div>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,80):ms));
+let uid=1;
+
+const CATALOG={
+  trigger:{label:'Triggers',items:['When a user asks','On new record','Every morning']},
+  agent:{label:'AI steps',items:['Plan','Research','Analyze','Write','Review']},
+  tool:{label:'Actions',items:['Read data','Search web','Update record','Send message']},
+  guard:{label:'Guards',items:['Human approval','Cost limit']}
+};
+const KIND={trigger:'Trigger',agent:'AI step',tool:'Action',guard:'Guard'};
+const TYPE_OF={};Object.entries(CATALOG).forEach(([t,c])=>c.items.forEach(i=>TYPE_OF[i]=t));
+const INSTR={
+  'When a user asks':'Starts when someone in the app types a request.','On new record':'Starts when the app adds a new record, like a ticket or order.','Every morning':'Starts every day at 9:00.',
+  Plan:'Break the goal into steps and hand each part to the next step.',Research:'Find the facts the later steps need.',Analyze:'Study the data and pick out what matters.',Write:'Draft the messages, replies or content.',Review:'Review the work. Send it back for another round if it is not good enough.',
+  'Read data':'Read the records this app allows.','Search web':'Search public web sources.','Update record':'Change records inside the app.','Send message':'Send emails, notices or replies.',
+  'Human approval':'Pause and ask a person before any write action.','Cost limit':'Stop the run if it costs more than ₹50.'
+};
+/* What each AI step compiles to: [part, size in MB, how much it handles alone] */
+const COMPILES={Plan:['Rules',0.1,1],Research:['Search over your documents',0.6,.7],Analyze:['Rules + tiny classifier',1.8,.85],Write:['Templates + small local model',0.3,.6],Review:['Checks',0.05,1]};
+const compOf=n=>n.type==='agent'?(COMPILES[n.label]||['Tiny trained model',1.2,.75]):n.type==='tool'?['App action',0,1]:['Rules',0.02,1];
+const WRITE_TOOLS=['Update record','Send message'];
+const TRUST=[
+  {id:'observe',t:'Observe',d:'Suggests only. Nothing changes in the app.'},
+  {id:'draft',t:'Draft',d:'Prepares drafts. A person sends them.'},
+  {id:'approve',t:'Approve',d:'Acts after a person approves each action.'},
+  {id:'auto',t:'Auto',d:'Acts alone, within strict limits.'}];
+const trustOf=id=>TRUST.find(x=>x.id===id)||TRUST[0];
+
+function mkNode(label){
+  const type=TYPE_OF[label]||'agent';
+  return {id:uid++,type,label,instr:INSTR[label]||'',bigModel:false,
+    access:type==='tool'?(WRITE_TOOLS.includes(label)?'Read & write':'Read only'):null};
+}
+const GRADS=['#111111','#2f6fec','#23864a','#c76a00','#8a45c4','#4a4a47'];
+function mkLayer(name,desc,labels,g,rounds=3){return {id:uid++,name,desc,grad:GRADS[g%GRADS.length],rounds,nodes:labels.map(mkNode),compiled:null,ver:0,
+  ladder:{local:true,knowledge:true,person:true,big:false}};}
+/* Signature of everything that affects the compiled package */
+const sigOf=l=>JSON.stringify([l.rounds,l.ladder,l.nodes.map(n=>[n.label,n.instr,n.access,n.bigModel])]);
+const isFresh=l=>!!l.compiled&&l.compiled.sig===sigOf(l);
+function estimate(l){
+  const ai=l.nodes.filter(n=>n.type==='agent');
+  const size=l.nodes.reduce((s,n)=>s+compOf(n)[1],0);
+  const rate=ai.length?Math.round(100*ai.reduce((s,n)=>s+(n.bigModel?compOf(n)[2]:compOf(n)[2]),0)/ai.length):100;
+  return {size:Math.max(.1,size).toFixed(1),rate};
+}
+
+const LIBRARY=[
+  {name:'Student Risk Radar',by:'Greenfield CS Department',d:'Finds students at risk from marks and attendance, then notifies their mentors.',r:'4.9',g:0,nodes:['Every morning','Plan','Read data','Analyze','Write','Review','Send message']},
+  {name:'Support Resolver',by:'Neha R.',d:'Reads complaints, drafts replies and refunds damaged orders after approval.',r:'4.8',g:2,nodes:['On new record','Plan','Read data','Analyze','Write','Review','Human approval','Update record','Send message']},
+  {name:'Research Digest',by:'Arjun Labs',d:'Searches the web on a topic and writes a short daily brief.',r:'4.7',g:3,nodes:['Every morning','Plan','Search web','Research','Write','Review','Send message']},
+  {name:'Invoice Chaser',by:'Ledger Team',d:'Finds unpaid invoices and sends polite reminders in the right tone.',r:'4.6',g:1,nodes:['Every morning','Read data','Analyze','Write','Review','Human approval','Send message']},
+  {name:'Lead Qualifier',by:'Sana K.',d:'Scores new leads and writes a first reply for the best ones.',r:'4.6',g:4,nodes:['On new record','Read data','Research','Analyze','Write','Review','Update record']},
+  {name:'Appointment Reminder',by:'CareFirst Clinic',d:'Confirms tomorrow’s appointments and reschedules no-shows.',r:'4.5',g:5,nodes:['Every morning','Read data','Plan','Write','Review','Cost limit','Send message']}
+];
+const APPS=[
+  {id:'college',name:'Greenfield College Portal',kind:'Web app',url:'portal.greenfield.edu',L:'G',g:0,via:'Socket connected',
+    title:'Students · Semester 5',sub:'Computer Science, Division A',rows:[['Diya Patel','Att 71% · Marks 35',1],['Kabir Shah','Att 90% · Marks 38',1],['Rohan Iyer','Att 74% · Marks 82'],['Meera Nair','Att 68% · Marks 49',1]]},
+  {id:'shop',name:'Bazaar Lane Store',kind:'Online shop',url:'bazaarlane.store/admin',L:'B',g:2,via:'Socket connected',
+    title:'Open tickets',sub:'Orders that need a reply',rows:[['#1042 · Brass lamp','Arrived damaged',1],['#1043 · Cotton dhurrie','Where is my order?',1],['#1044 · Clay planter','Delivered']]},
+  {id:'clinic',name:'CareFirst Clinic',kind:'Mobile app',url:'CareFirst · iOS',L:'C',g:1,via:'SDK connected',
+    title:'Tomorrow',sub:'12 appointments',rows:[['09:30 · Anil Kumar','Confirmed'],['10:15 · Farah Ali','No reply',1],['11:00 · Ravi Menon','Confirmed']]},
+  {id:'crm',name:'Ledger CRM',kind:'Desktop app',url:'Ledger CRM · macOS',L:'L',g:3,via:'Plugin connected',
+    title:'Invoices',sub:'Due this week',rows:[['INV-2201 · Orbit Foods','₹48,000 · 9 days late',1],['INV-2207 · Nova Print','₹12,500 · Due today',1],['INV-2210 · Kite Media','Paid']]},
+  {id:'tasks',name:'TaskBoard',kind:'Team tool',url:'taskboard.app/team',L:'T',g:4,via:'API connected',
+    title:'This sprint',sub:'14 tasks',rows:[['Fix login timeout','In review'],['Write release notes','Not started',1],['Update pricing page','Blocked',1]]},
+  {id:'web',name:'Any website',kind:'Your site',url:'yourwebsite.com',L:'+',g:5,via:'One-line script',
+    title:'Your website',sub:'Add one script tag once, then inject any layer',rows:[['Home page','Visitors: 1,204'],['Contact form','8 new messages',1],['Blog','3 drafts']]}
+];
+
+let layers=[mkLayer(LIBRARY[0].name,LIBRARY[0].d,LIBRARY[0].nodes,0)];
+let cur=layers[0].id, sel=null, view='build', injections=[], liveSel=null, running=false;
+const L=()=>layers.find(l=>l.id===cur);
+
+/* ---------- views ---------- */
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function setView(v){view=v;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
+  ['build','socket','live'].forEach(x=>$('#view-'+x).hidden=x!==v);
+  if(v==='live')renderLive(); if(v==='socket')renderSocket(); if(v==='build')requestAnimationFrame(drawArc);}
+
+/* ---------- sidebar ---------- */
+function renderMyLayers(){
+  $('#myLayers').innerHTML=layers.map(l=>`<button data-id="${l.id}" aria-current="${l.id===cur}"><span class="licon" style="background:${l.grad}"><svg class="i" style="width:13px;height:13px"><use href="#i-layers"/></svg></span>${esc(l.name)}</button>`).join('')+
+    `<button data-new="1"><span class="licon" style="background:var(--faint)"><svg class="i" style="width:13px;height:13px"><use href="#i-plus"/></svg></span>New layer</button>`;
+  $('#myLayers').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.new){const l=mkLayer('Untitled layer','Drag blocks here or describe the layer below.',[],layers.length);layers.push(l);cur=l.id;}
+    else cur=+b.dataset.id;
+    sel=null;renderAll();});
+}
+function renderPalette(){
+  $('#palette').innerHTML=Object.entries(CATALOG).map(([t,c])=>`<div class="pgroup"><h3>${c.label}</h3>${c.items.map(i=>
+    `<button class="block" draggable="true" data-label="${esc(i)}"><span class="chip-i t-${t}"><svg class="i" style="width:13px;height:13px"><use href="#i-${t}"/></svg></span>${esc(i)}</button>`).join('')}</div>`).join('');
+  $('#palette').querySelectorAll('.block').forEach(b=>{
+    b.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({add:b.dataset.label}));e.dataTransfer.effectAllowed='copy';};
+    b.onclick=()=>{const n=mkNode(b.dataset.label);L().nodes.push(n);sel=n.id;renderCanvas(n.id);renderInspector();toast(`Added ${n.label}`);};
+  });
+}
+
+/* ---------- canvas ---------- */
+function subOf(n){return n.type==='agent'?compOf(n)[0]:n.type==='tool'?n.access:n.type==='trigger'?'Trigger':'Guard';}
+function renderCompPill(){
+  const l=L(),p=$('#compPill');if(!p)return;
+  if(!l.nodes.length){p.textContent='Nothing to compile';p.className='pill';return;}
+  if(isFresh(l)){p.textContent=`Compiled v${l.ver} · ${l.compiled.size} MB · ${l.compiled.rate}% compiled`;p.className='pill ok';}
+  else if(l.compiled){p.textContent=`Changed since v${l.ver} · compile again`;p.className='pill warn';}
+  else{p.textContent='Not compiled yet';p.className='pill warn';}
+}
+function renderCanvas(popId){
+  const l=L();$('#layerTitle').textContent=l.name;$('#layerDesc').textContent=l.desc;$('#roundPill').textContent=`Loops up to ${l.rounds} rounds`;renderCompPill();
+  const lane=$('#lane');
+  if(!l.nodes.length){lane.innerHTML='<div class="empty-lane"><b>Empty layer</b><br>Drag blocks from the left, or describe what this layer should do in the bar below.</div><svg class="arc" id="arc"></svg>';return;}
+  lane.innerHTML=l.nodes.map((n,i)=>(i?'<div class="link" aria-hidden="true"></div>':'')+
+    `<button class="node${n.id===popId?' pop':''}" draggable="true" data-id="${n.id}" data-label="${esc(n.label)}" aria-pressed="${n.id===sel}">
+      <span class="kind"><span class="chip-i t-${n.type}" style="width:18px;height:18px;border-radius:5px"><svg class="i" style="width:11px;height:11px"><use href="#i-${n.type}"/></svg></span>${KIND[n.type]}</span>
+      <span class="name">${esc(n.label)}</span><span class="sub">${esc(subOf(n))}</span></button>`).join('')+'<svg class="arc" id="arc"></svg>';
+  lane.querySelectorAll('.node').forEach(b=>{
+    b.onclick=()=>{sel=+b.dataset.id;lane.querySelectorAll('.node').forEach(x=>x.setAttribute('aria-pressed',x===b));renderInspector();};
+    b.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({move:+b.dataset.id}));e.dataTransfer.effectAllowed='move';};
+  });
+  requestAnimationFrame(drawArc);
+}
+function drawArc(){
+  const lane=$('#lane'),svg=$('#arc');if(!svg)return;
+  const nodes=[...lane.querySelectorAll('.node')];
+  const first=nodes.find(n=>['Plan','Research','Analyze','Write'].includes(n.dataset.label));
+  const chk=[...nodes].reverse().find(n=>n.dataset.label==='Review');
+  if(!first||!chk||nodes.indexOf(chk)<=nodes.indexOf(first)){svg.innerHTML='';return;}
+  const W=lane.scrollWidth,H=lane.scrollHeight;svg.setAttribute('width',W);svg.setAttribute('height',H);
+  const x1=chk.offsetLeft+chk.offsetWidth/2,x2=first.offsetLeft+first.offsetWidth/2,y=Math.max(chk.offsetTop+chk.offsetHeight,first.offsetTop+first.offsetHeight)+6,d=62;
+  svg.innerHTML=`<path d="M${x1} ${y} C ${x1} ${y+d}, ${x2} ${y+d}, ${x2} ${y}"/><polygon points="${x2-5},${y+9} ${x2+5},${y+9} ${x2},${y}"/>
+    <text x="${(x1+x2)/2}" y="${y+d-4}" text-anchor="middle">Review sends work back until it passes · max ${L().rounds} rounds</text>`;
+}
+addEventListener('resize',()=>requestAnimationFrame(drawArc));
+
+const lane=$('#lane');
+function dropIndex(x){const ns=[...lane.querySelectorAll('.node')];let i=ns.findIndex(n=>{const r=n.getBoundingClientRect();return x<r.left+r.width/2});return i<0?ns.length:i;}
+function clearDrop(){lane.classList.remove('drop-end');lane.querySelectorAll('.drop-before').forEach(n=>n.classList.remove('drop-before'));}
+lane.addEventListener('dragover',e=>{e.preventDefault();clearDrop();const i=dropIndex(e.clientX),ns=lane.querySelectorAll('.node');if(i<ns.length)ns[i].classList.add('drop-before');else lane.classList.add('drop-end');});
+lane.addEventListener('dragleave',e=>{if(!lane.contains(e.relatedTarget))clearDrop();});
+lane.addEventListener('drop',e=>{e.preventDefault();clearDrop();let data;try{data=JSON.parse(e.dataTransfer.getData('text/plain'))}catch{return}
+  const l=L();let i=dropIndex(e.clientX);
+  if(data.add){const n=mkNode(data.add);l.nodes.splice(i,0,n);sel=n.id;renderCanvas(n.id);renderInspector();}
+  else if(data.move){const from=l.nodes.findIndex(n=>n.id===data.move);if(from<0)return;const [n]=l.nodes.splice(from,1);if(from<i)i--;l.nodes.splice(i,0,n);renderCanvas();}
+});
+
+/* ---------- describe with AI (simulated) ---------- */
+function draft(text){
+  const t=text.toLowerCase(),has=(...w)=>w.some(x=>t.includes(x)),out=[];
+  out.push(has('every','daily','morning','week')?'Every morning':has('new','when a','incoming','complaint','order','lead','ticket')?'On new record':'When a user asks');
+  out.push('Plan');
+  if(has('search','research','web','news','trend'))out.push('Search web','Research');
+  out.push('Read data');
+  if(has('find','risk','analy','score','check','late','unpaid','complain','damag'))out.push('Analyze');
+  if(has('write','draft','reply','notify','email','message','remind','send','brief','summar'))out.push('Write');
+  out.push('Review');
+  if(has('refund','pay','delete','cancel','money'))out.push('Human approval');
+  if(has('update','fix','refund','change','reschedul','mark'))out.push('Update record');
+  if(has('notify','email','message','remind','send','reply','alert'))out.push('Send message');
+  return out;
+}
+$('#askForm').onsubmit=async e=>{
+  e.preventDefault();const text=$('#askInput').value.trim();if(!text)return toast('Describe what the layer should do');
+  const name=text.replace(/[^\w\s]/g,'').split(/\s+/).slice(0,4).map(w=>w[0].toUpperCase()+w.slice(1).toLowerCase()).join(' ');
+  const l=mkLayer(name,text,[],layers.length);layers.push(l);cur=l.id;sel=null;renderMyLayers();renderInspector();renderCanvas();
+  setStatus('Drafting layer from your description…',true);
+  for(const lab of draft(text)){const n=mkNode(lab);l.nodes.push(n);renderCanvas(n.id);await sleep(220);}
+  setStatus(`Drafted ${l.nodes.length} blocks · edit anything`);$('#askInput').value='';renderInspector();toast('Layer drafted. Adjust the blocks, then Inject.');
+};
+
+/* ---------- inspector ---------- */
+function renderInspector(){
+  const l=L(),n=l.nodes.find(x=>x.id===sel),box=$('#insp');
+  if(!n){
+    const tools=l.nodes.filter(x=>x.type==='tool');
+    box.innerHTML=`<h3>Layer settings</h3>
+      <div class="field"><label for="lname">Name</label><input class="input" id="lname" value="${esc(l.name)}"></div>
+      <div class="field"><label for="ldesc">What it does</label><textarea class="input" id="ldesc">${esc(l.desc)}</textarea></div>
+      <div class="group">
+        <div class="row"><div>Loop rounds<div class="rs">The Review step can send work back</div></div><div class="stepper"><button id="rm" aria-label="Fewer rounds">−</button><span id="rv">${l.rounds}</span><button id="rp" aria-label="More rounds">+</button></div></div>
+        <div class="row"><div>Blocks</div><div class="rs">${l.nodes.length}</div></div>
+        <div class="row"><div>Actions it can use</div><div class="rs">${tools.length?tools.map(t=>esc(t.label)).join(', '):'None'}</div></div>
+        <div class="row"><div>Compiled package</div><div class="rs">${isFresh(l)?`v${l.ver} · ${l.compiled.size} MB · ${l.compiled.rate}%`:l.compiled?'Out of date':'Not compiled'}</div></div>
+      </div>
+      <div class="field"><span class="flabel">When the layer is unsure</span><div class="group">
+        <div class="row"><div>1–2 · Rules and tiny models<div class="rs">Always on. Handle what the layer knows.</div></div><input type="checkbox" class="switch" checked disabled aria-label="Rules and tiny models, always on"></div>
+        <div class="row"><div>3 · Local general model<div class="rs">In the app or on your own server</div></div><input type="checkbox" class="switch" data-lad="local" ${l.ladder.local?'checked':''} aria-label="Use the local general model"></div>
+        <div class="row"><div>4 · Your knowledge<div class="rs">Search your own documents and records</div></div><input type="checkbox" class="switch" data-lad="knowledge" ${l.ladder.knowledge?'checked':''} aria-label="Search your own knowledge"></div>
+        <div class="row"><div>5 · A person<div class="rs">Always the last step</div></div><input type="checkbox" class="switch" checked disabled aria-label="A person, always on"></div>
+        <div class="row"><div>Opt-in big model<div class="rs">Off by default. Personal data is hidden.</div></div><input type="checkbox" class="switch" data-lad="big" ${l.ladder.big?'checked':''} aria-label="Allow an outside big model"></div>
+      </div></div>
+      <p class="note">Every escalated case becomes a training example. The next compile handles it inside the app.</p>
+      <p class="note">Select a block on the canvas to see what it compiles to and change its instructions.</p>`;
+    $('#lname').oninput=e=>{l.name=e.target.value||'Untitled layer';$('#layerTitle').textContent=l.name;renderMyLayers();};
+    $('#ldesc').oninput=e=>{l.desc=e.target.value;$('#layerDesc').textContent=l.desc;};
+    $('#rm').onclick=()=>{l.rounds=Math.max(1,l.rounds-1);renderInspector();renderCanvas();};
+    $('#rp').onclick=()=>{l.rounds=Math.min(9,l.rounds+1);renderInspector();renderCanvas();};
+    box.querySelectorAll('[data-lad]').forEach(s=>s.onchange=()=>{l.ladder[s.dataset.lad]=s.checked;renderCompPill();if(s.dataset.lad==='big'&&s.checked)toast('Outside big model allowed for unsure cases. Personal data stays hidden.');});
+    return;
+  }
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span class="chip-i t-${n.type}" style="width:32px;height:32px;border-radius:9px"><svg class="i"><use href="#i-${n.type}"/></svg></span><div><h3>${esc(n.label)}</h3><div class="note" style="">${KIND[n.type]}</div></div></div>
+    <div class="field"><label for="nlabel">Name</label><input class="input" id="nlabel" value="${esc(n.label)}"></div>
+    ${n.type==='agent'?`<div class="field"><span class="flabel">Compiles to</span><div class="compto"><b>${esc(compOf(n)[0])}</b><span>Runs inside the app · about ${compOf(n)[1]} MB${n.label==='Write'?' plus the shared local model':''}</span></div></div>
+    <div class="group"><div class="row"><div>Big-model fallback for this step<div class="rs">Only if the layer's opt-in big model is on</div></div><input type="checkbox" class="switch" id="nbig" ${n.bigModel?'checked':''} aria-label="Allow big-model fallback for this step"></div></div>`:''}
+    ${n.type==='tool'?`<div class="field"><span class="flabel">Access</span><div class="seg" style="margin:0;width:100%">${['Read only','Read & write'].map(a=>`<button style="flex:1" data-acc="${a}" aria-selected="${a===n.access}">${a}</button>`).join('')}</div></div>`:''}
+    <div class="field"><label for="ninstr">Instructions</label><textarea class="input" id="ninstr">${esc(n.instr)}</textarea></div>
+    <div class="group"><div class="row"><div>Show steps to app users<div class="rs">Appears in the live island</div></div><input type="checkbox" class="switch" id="nshow" checked aria-label="Show steps to app users"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><button class="btn" id="ndone">Done</button><button class="danger" id="ndel"><svg class="i"><use href="#i-trash"/></svg>Remove block</button></div>`;
+  $('#nlabel').oninput=e=>{n.label=e.target.value;const el=lane.querySelector(`.node[data-id="${n.id}"] .name`);if(el)el.textContent=n.label;};
+  $('#ninstr').oninput=e=>{n.instr=e.target.value;renderCompPill();};
+  const nb=$('#nbig');if(nb)nb.onchange=e=>{n.bigModel=e.target.checked;renderCompPill();};
+  box.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{n.access=b.dataset.acc;renderInspector();renderCanvas();});
+  $('#ndone').onclick=()=>{sel=null;renderCanvas();renderInspector();};
+  $('#ndel').onclick=removeSel;
+}
+function removeSel(){const l=L();if(sel==null)return;l.nodes=l.nodes.filter(x=>x.id!==sel);sel=null;renderCanvas();renderInspector();toast('Block removed');}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('.scrim'))closeSheet();
+  if((e.key==='Backspace'||e.key==='Delete')&&sel!=null&&view==='build'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))removeSel();
+});
+
+/* ---------- preview run ---------- */
+function setStatus(t,on){$('#statusText').textContent=t;$('#status').classList.toggle('run',!!on);}
+$('#runBtn').onclick=async()=>{
+  if(running)return;const l=L();if(!l.nodes.length)return toast('Add some blocks first');
+  if(view!=='build')setView('build');running=true;$('#runBtn').disabled=true;
+  const els=()=>[...lane.querySelectorAll('.node')];
+  const hasChk=l.nodes.some(n=>n.label==='Review'),rounds=hasChk?Math.min(2,l.rounds):1;
+  for(let r=1;r<=rounds;r++){
+    els().forEach(e=>e.classList.remove('done'));
+    for(const el of els()){
+      const lab=el.dataset.label;if(r>1&&TYPE_OF[lab]==='trigger'){el.classList.add('done');continue;}
+      el.classList.add('active');setStatus(`Round ${r} · ${lab}`,true);await sleep(520);el.classList.remove('active');
+      if(lab==='Review'&&r<rounds){setStatus(`Round ${r} · Review sent it back`,true);toast('Review: one draft needs another pass');$('#arc')?.classList.add('looping');await sleep(1200);$('#arc')?.classList.remove('looping');break;}
+      if(lab==='Review'&&r===rounds&&l.ladder.local){setStatus(`Round ${r} · 2 unsure cases escalated`,true);toast('2 unsure cases went to the local model. They will be learned at the next compile.');await sleep(900);}
+      if(lab==='Human approval'){setStatus('Waiting for approval · auto-approved in preview',true);await sleep(700);}
+      el.classList.add('done');
+    }
+  }
+  setStatus(`Preview finished · ${rounds} round${rounds>1?'s':''}`);toast('Preview finished. Ready to inject.');
+  running=false;$('#runBtn').disabled=false;setTimeout(()=>els().forEach(e=>e.classList.remove('done')),2500);
+};
+
+/* ---------- inject socket ---------- */
+const SOCKETS=[
+  {id:'web',t:'Website or web app',s:'One script line',kind:'Website',via:'Script socket',
+   how:['Paste this line into your site, just before the closing body tag.','Tell SwarmLoop which actions layers may use.','Press Verify connection.'],
+   code:k=>`<script src="https://cdn.swarmloop.dev/socket@1.js"\n        data-app="${k}"><\/script>\n\n<script>\n  SwarmLoop.expose({\n    read_records: { access: "read",  run: (q) => api.records(q) },\n    send_message: { access: "write", run: (m) => api.messages.send(m) }\n  });\n<\/script>`},
+  {id:'conn',t:'Ready connector',s:'Moodle, Google, Microsoft, WordPress…',kind:'Connected platform',via:'Connector',
+   how:['Pick the platform your software runs on.','Sign in to that platform and allow SwarmLoop.','No code needed. The connector is the socket.'],
+   connectors:['Moodle','Google Workspace','Microsoft 365','WordPress','Shopify','Zoho']},
+  {id:'mobile',t:'Mobile app',s:'Android, iOS, Flutter',kind:'Mobile app',via:'SDK socket',
+   how:['Add the SwarmLoop SDK to your app.','Start the socket when the app opens and expose your actions.','Publish your app update once. Layers inject after that without updates.'],
+   code:k=>`// Android (Gradle)\nimplementation("dev.swarmloop:socket:1.0.0")\n\n// When the app starts\nSwarmLoop.start(context, appKey = "${k}")\nSwarmLoop.expose("read_records", access = READ) { q -> repo.records(q) }`},
+  {id:'desktop',t:'Desktop software',s:'Windows and macOS',kind:'Desktop app',via:'Plugin socket',
+   how:['Install the SwarmLoop plugin for your desktop software.','Choose which actions the plugin may run.','Press Verify connection.'],
+   code:k=>`swarmloop plugin install --app-key ${k}\nswarmloop plugin expose read_records --access read\nswarmloop plugin expose send_message --access write`},
+  {id:'server',t:'Server or API',s:'MCP server or webhooks',kind:'Backend',via:'MCP socket',
+   how:['Run the SwarmLoop MCP socket next to your API, or point SwarmLoop at your existing MCP server.','Each MCP tool becomes an action layers can request.','Press Verify connection.'],
+   code:k=>`npx @swarmloop/mcp-socket \\\n  --app-key ${k} \\\n  --mcp-url https://your-server.example/mcp`},
+  {id:'lens',t:'Browser extension',s:'For software you cannot change',kind:'Web app via Lens',via:'Lens socket',
+   how:['Add SwarmLoop Lens to Chrome or Edge.','Open your software. Lens reads what is on screen and helps fill forms, draft replies and make reports.','Lens can only see the pages you open, and it asks before it clicks anything.'],
+   lens:true}
+];
+let sockPick='web',sockConnector='Moodle',sockName='';
+function slug(s){return (s||'my-software').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'my_software';}
+function renderSocket(){
+  $('#sockOpts').innerHTML=SOCKETS.map(o=>`<button class="opt" role="radio" aria-checked="${o.id===sockPick}" aria-pressed="${o.id===sockPick}" data-o="${o.id}"><span class="licon" style="background:var(--accent);width:30px;height:30px;border-radius:8px"><svg class="i"><use href="#i-inject"/></svg></span><span class="meta"><span class="t">${esc(o.t)}</span><span class="s">${esc(o.s)}</span></span></button>`).join('');
+  $('#sockOpts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sockPick=b.dataset.o;renderSocket();});
+  const o=SOCKETS.find(x=>x.id===sockPick),key='app_'+slug(sockName);
+  const body=o.connectors
+    ?`<div class="field"><span class="flabel">Platform</span><div class="conn">${o.connectors.map(c=>`<button class="appt" data-c="${esc(c)}" aria-pressed="${c===sockConnector}"><span class="t">${esc(c)}</span><span class="s">Sign in to connect</span></button>`).join('')}</div></div>`
+    :o.lens?`<div class="lensbox"><b>SwarmLoop Lens</b><span>Works on top of any web app in your browser. Nobody has to change the software.</span><button class="btn" id="lensAdd">Add to browser</button></div>`
+    :`<div class="field"><span class="flabel">Socket code</span><div class="snip"><pre id="snipText">${esc(o.code(key))}</pre><button class="btn copy" id="copyBtn">Copy</button></div></div>`;
+  $('#sockDetail').innerHTML=`<div><h3>${esc(o.t)}</h3><p class="note">${o.connectors?'No code. Sign in once and the platform becomes a socket.':o.lens?'No code and no access to the software needed.':'Added once by whoever manages the software.'}</p></div>
+    <div class="field"><label for="sockName">Name of your software</label><input class="input" id="sockName" placeholder="e.g. Greenfield College Portal" value="${esc(sockName)}"></div>
+    <ol class="howto">${o.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol>${body}
+    <div class="vrow"><span class="note" id="vNote">Not connected yet</span><button class="btn primary" id="verify"><svg class="i"><use href="#i-check"/></svg>${o.connectors?'Connect '+esc(sockConnector):'Verify connection'}</button></div>`;
+  $('#sockName').oninput=e=>{sockName=e.target.value;const p=$('#snipText');if(p&&o.code)p.textContent=o.code('app_'+slug(sockName));};
+  $('#sockDetail').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sockConnector=b.dataset.c;renderSocket();});
+  const cp=$('#copyBtn');if(cp)cp.onclick=()=>{const txt=$('#snipText').textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Socket code copied')).catch(()=>{const r=document.createRange();r.selectNodeContents($('#snipText'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Code selected. Press Ctrl+C or Cmd+C to copy.');});};
+  const la=$('#lensAdd');if(la)la.onclick=()=>toast('Lens is a concept in this prototype. Press Verify to simulate it.');
+  $('#verify').onclick=async()=>{
+    const name=(sockName.trim()||(o.connectors?sockConnector:'My software'));
+    if(APPS.some(a=>a.name===name))return toast(`${name} is already connected`);
+    const v=$('#verify');v.disabled=true;$('#vNote').textContent='Looking for the socket…';await sleep(700);
+    $('#vNote').textContent='Reading the actions it exposes…';await sleep(700);
+    APPS.push({id:'s'+(uid++),name,kind:o.kind,url:o.connectors?sockConnector.toLowerCase().replace(/\s+/g,'')+'.connector':slug(name).replace(/_/g,'-')+'.app',L:name[0].toUpperCase(),g:APPS.length%GRADS.length,via:o.via,
+      title:name,sub:'Socket connected just now',rows:[['Records','Ready for layers',1],['Messages','Ready for layers'],['Reports','Ready for layers']]});
+    pick=APPS[APPS.length-1].id;renderSocket();toast(`${name} is connected. Layers can now be injected.`);setStatus(`Socket connected · ${name}`);
+  };
+  $('#connList').innerHTML=APPS.map(a=>{const n=injections.filter(x=>x.app===a.id).length;
+    return `<div class="crow"><span class="squircle" style="width:34px;height:34px;border-radius:9px;background:${GRADS[a.g]};font-weight:700;font-size:14px">${esc(a.L)}</span><div class="meta"><div class="t">${esc(a.name)}</div><div class="s">${esc(a.kind)} · ${esc(a.via)}</div></div><span class="okdot">Connected</span><span class="s">${n} layer${n===1?'':'s'}</span></div>`;}).join('');
+}
+
+/* ---------- compile ---------- */
+const CSTEPS=['Understanding the layer','Choosing a skill for each step','Training tiny models on example records','Running the layer’s tests','Packaging and signing'];
+$('#compileBtn').onclick=()=>openCompile();
+function openCompile(next){
+  const l=L();if(!l.nodes.length)return toast('Add some blocks before compiling');
+  if(running)return toast('Wait for the preview to finish');
+  const scrim=document.createElement('div');scrim.className='scrim';
+  scrim.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="shead"><h3 id="cTitle">Compile “${esc(l.name)}”</h3><button class="xbtn" id="cX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="sbody" id="cBody"><p class="note">A large model helps only during these steps. What comes out runs inside the app on its own.</p><ol class="csteps" id="cSteps">${CSTEPS.map(s=>`<li><span class="cdot"></span>${s}</li>`).join('')}</ol></div>
+    <div class="sfoot" id="cFoot" hidden></div></div>`;
+  document.body.appendChild(scrim);
+  let cancelled=false;const close=()=>{cancelled=true;scrim.remove();};
+  scrim.onclick=e=>{if(e.target===scrim)close();};$('#cX').onclick=close;
+  (async()=>{
+    const lis=[...scrim.querySelectorAll('#cSteps li')];setStatus('Compiling…',true);
+    for(const li of lis){if(cancelled)return;li.className='on';await sleep(650);li.className='ok';li.querySelector('.cdot').textContent='✓';}
+    if(cancelled)return;
+    const est=estimate(l);l.ver++;l.compiled={sig:sigOf(l),size:est.size,rate:est.rate};
+    const ladder=['rules','tiny models',l.ladder.local&&'local model',l.ladder.knowledge&&'your knowledge','a person',l.ladder.big&&'opt-in big model'].filter(Boolean).join(' → ');
+    $('#cBody').innerHTML=`<div class="progress" style="padding:12px 0 4px"><div class="okmark"><svg class="i"><use href="#i-check"/></svg></div><b style="font-size:17px">Compiled v${l.ver}</b></div>
+      <div class="stats"><span class="pill">${est.size} MB package</span><span class="pill ok">${est.rate}% handled inside the app (estimate)</span><span class="pill">Signed</span></div>
+      <div class="field"><span class="flabel">What each step became</span><div class="group">${l.nodes.filter(n=>n.type==='agent').map(n=>`<div class="row"><div>${esc(n.label)}</div><div class="rs">${esc(compOf(n)[0])}</div></div>`).join('')||'<div class="row"><div class="rs">No AI steps. Everything compiled to rules.</div></div>'}</div></div>
+      <div class="field"><span class="flabel">When unsure, it escalates to</span><p class="note" style="margin:0">${esc(ladder)}</p></div>`;
+    $('#cFoot').innerHTML=`<button class="btn" id="cDone">Done</button><button class="btn primary" id="cInject"><svg class="i"><use href="#i-inject"/></svg>${next==='inject'?'Continue to Inject':'Inject'}</button>`;$('#cFoot').hidden=false;
+    $('#cDone').onclick=close;$('#cInject').onclick=()=>{close();openSheet();};
+    setStatus(`Compiled v${l.ver} · ${est.size} MB`);renderCompPill();renderInspector();
+  })();
+}
+
+/* ---------- inject sheet ---------- */
+let pick='college',trustPick='observe';
+$('#injectBtn').onclick=()=>{const l=L();if(!l.nodes.length)return toast('Add some blocks before injecting');
+  if(!isFresh(l)){toast(l.compiled?'The layer changed. Compiling the new version first.':'Compiling the layer first.');return openCompile('inject');}
+  openSheet();};
+function openSheet(){
+  const l=L(),tools=l.nodes.filter(n=>n.type==='tool');trustPick='observe';
+  const scrim=document.createElement('div');scrim.className='scrim';
+  scrim.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="shead"><h3 id="shTitle">Inject “${esc(l.name)}”</h3><button class="xbtn" id="shX" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="sbody" id="shBody">
+      <div class="field"><span class="flabel">Choose software with a socket · <button class="linkbtn" id="addSock">Add a socket</button></span><div class="apps">${APPS.map(a=>`<button class="appt" data-app="${a.id}" aria-pressed="${a.id===pick}"><span class="squircle" style="background:${GRADS[a.g]}">${a.L}</span><span class="t">${esc(a.name)}</span><span class="s">${esc(a.kind)} · ${esc(a.via)}</span></button>`).join('')}</div></div>
+      <div class="field"><span class="flabel">Trust level · start low and raise it once the layer proves itself</span><div class="trust">${TRUST.map(t=>`<button class="appt" data-trust="${t.id}" aria-pressed="${t.id===trustPick}"><span class="t">${t.t}</span><span class="s">${t.d}</span></button>`).join('')}</div></div>
+      <div class="field"><span class="flabel">What this layer may do in the app</span><div class="group">
+        ${tools.length?tools.map(t=>`<div class="row"><div>${esc(t.label)}<div class="rs">${esc(t.access)}</div></div><input type="checkbox" class="switch" checked aria-label="Allow ${esc(t.label)}"></div>`).join(''):'<div class="row"><div class="rs">This layer uses no app actions. It can only read what the user types.</div></div>'}
+        <div class="row"><div>Ask a person before write actions<div class="rs">Refunds, updates and messages wait for approval</div></div><input type="checkbox" class="switch" checked aria-label="Ask a person before write actions"></div>
+      </div></div>
+      <p class="note">Nothing is installed for the app's users. The layer runs through the app's SwarmLoop socket, and you can eject it at any time.</p>
+    </div>
+    <div class="sfoot" id="shFoot"><button class="btn" id="shCancel">Cancel</button><button class="btn primary" id="shGo"><svg class="i"><use href="#i-inject"/></svg>Inject layer</button></div>
+  </div>`;
+  document.body.appendChild(scrim);
+  scrim.onclick=e=>{if(e.target===scrim)closeSheet();};
+  scrim.querySelectorAll('.appt[data-app]').forEach(b=>b.onclick=()=>{pick=b.dataset.app;scrim.querySelectorAll('.appt[data-app]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  scrim.querySelectorAll('.appt[data-trust]').forEach(b=>b.onclick=()=>{trustPick=b.dataset.trust;scrim.querySelectorAll('.appt[data-trust]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  $('#shX').onclick=closeSheet;$('#addSock').onclick=()=>{closeSheet();setView('socket');};$('#shCancel').onclick=closeSheet;
+  $('#shGo').onclick=async()=>{
+    const app=APPS.find(a=>a.id===pick);$('#shFoot').hidden=true;
+    const body=$('#shBody');const step=t=>body.innerHTML=`<div class="progress"><div class="bigring"></div><b>${t}</b><span class="note">${esc(app.name)}</span></div>`;
+    step('Sending the compiled package…');await sleep(650);step('Connecting to the app’s socket…');await sleep(700);step('Switching the layer on…');await sleep(600);
+    let inj=injections.find(x=>x.app===app.id&&x.layer===l.id);
+    if(!inj){inj={id:uid++,app:app.id,layer:l.id,on:true};injections.unshift(inj);}
+    inj.trust=trustPick;inj.ver=l.ver;liveSel=inj.id;
+    body.innerHTML=`<div class="progress"><div class="okmark"><svg class="i"><use href="#i-check"/></svg></div><b style="font-size:17px">Live in ${esc(app.name)}</b><span class="note">“${esc(l.name)}” v${l.ver} runs inside the app at the ${trustOf(inj.trust).t} trust level.</span></div>${previewHTML(inj)}`;
+    $('#shFoot').innerHTML='<button class="btn" id="shDone">Done</button><button class="btn primary" id="shLive">Open Live</button>';$('#shFoot').hidden=false;
+    $('#shDone').onclick=closeSheet;$('#shLive').onclick=()=>{closeSheet();setView('live');};
+    bindIsland(body);setStatus(`Live in ${app.name}`);
+  };
+  setTimeout(()=>scrim.querySelector('.appt[aria-pressed="true"]')?.focus(),50);
+}
+function closeSheet(){$('.scrim')?.remove();stopIslands();}
+
+/* ---------- app preview with live island ---------- */
+let timers=[];
+function stopIslands(){timers.forEach(clearInterval);timers=[];}
+function previewHTML(inj){
+  const app=APPS.find(a=>a.id===inj.app),l=layers.find(x=>x.id===inj.layer);
+  const steps=l.nodes.filter(n=>n.type!=='trigger');
+  return `<div class="device"><div class="dbar"><div class="lights" aria-hidden="true"><span></span><span></span><span></span></div><div class="url">${esc(app.url)}</div></div>
+    <div class="dbody">
+      ${inj.on?`<button class="island" data-steps='${esc(JSON.stringify(steps.map(s=>s.label)))}' aria-expanded="false" aria-label="${esc(l.name)} live status">
+        <span class="ihead"><span class="ring"></span><b>${esc(l.name)}</b><span class="itrust">${trustOf(inj.trust).t}</span><em class="iround">Round 1</em></span>
+        <span class="isteps">${steps.map(s=>`<span class="istep"><i></i>${esc(s.label)}</span>`).join('')}</span></button>`:''}
+      <h4>${esc(app.title)}</h4><div class="dsub">${esc(app.sub)}</div>
+      ${app.rows.map(r=>`<div class="drow${r[2]&&inj.on?' flag':''}"><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')}
+      ${inj.on?`<p class="note" style="margin:10px 0 0">${inj.trust==='observe'?'Observe mode: the layer suggests what it would do with the rows marked in blue. Nothing in the app changes.':inj.trust==='draft'?'Draft mode: the layer prepares drafts for the rows marked in blue. A person sends them.':inj.trust==='approve'?'Approve mode: the layer handles the rows marked in blue after a person approves each action.':'Auto mode: the layer handles the rows marked in blue on its own, within its limits.'} Tap the island to see each step.</p>`:'<p class="note" style="margin:10px 0 0">Layer paused. Turn it back on to resume.</p>'}
+    </div></div>`;
+}
+function bindIsland(root){
+  root.querySelectorAll('.island').forEach(is=>{
+    is.onclick=()=>{is.classList.toggle('open');is.setAttribute('aria-expanded',is.classList.contains('open'));};
+    const steps=[...is.querySelectorAll('.istep')];let k=0,round=1;
+    const tick=()=>{steps.forEach((s,j)=>{s.className='istep'+(j<k?' ok':j===k?' on':'');s.querySelector('i').textContent=j<k?'✓':j===k?'•':'';});
+      is.querySelector('.iround').textContent=k>=steps.length?'Done ✓':`Round ${round} · ${steps[k]?.textContent.replace(/^[✓•]/,'')}`;
+      k++;if(k>steps.length+2){k=0;round=round%2+1;}};
+    tick();timers.push(setInterval(tick,RM?2000:900));
+  });
+}
+
+/* ---------- live ---------- */
+function renderLive(){
+  stopIslands();
+  if(!injections.length){$('#liveList').innerHTML=`<div class="empty"><b>No layers live yet</b><br>Build a layer, then press Inject to send it into an app.<br><br><button class="btn primary" id="goBuild">Go to Build</button></div>`;
+    $('#livePreview').innerHTML='';$('#goBuild').onclick=()=>setView('build');return;}
+  if(!injections.find(x=>x.id===liveSel))liveSel=injections[0].id;
+  $('#liveList').innerHTML='<div class="livelist">'+injections.map(x=>{const a=APPS.find(p=>p.id===x.app),l=layers.find(y=>y.id===x.layer);
+    return `<div class="lrow" data-id="${x.id}" aria-current="${x.id===liveSel}" role="button" tabindex="0"><span class="squircle" style="width:40px;height:40px;border-radius:10px;background:${GRADS[a.g]};font-weight:700">${a.L}</span>
+      <div class="meta"><div class="t">${esc(l.name)}</div><div class="s">${esc(a.name)} · ${x.on?'Running':'Paused'} · ${trustOf(x.trust).t}</div></div>
+      <input type="checkbox" class="switch" ${x.on?'checked':''} aria-label="Run ${esc(l.name)} in ${esc(a.name)}" data-tog="${x.id}">
+      <button class="btn" data-ej="${x.id}">Eject</button></div>`;}).join('')+'</div>';
+  const inj=injections.find(x=>x.id===liveSel);
+  $('#livePreview').innerHTML=`<div class="trustbar"><span class="flabel">Trust level for this app</span><div class="seg tseg" role="radiogroup" aria-label="Trust level">${TRUST.map(t=>`<button role="radio" data-tl="${t.id}" aria-checked="${t.id===inj.trust}" aria-selected="${t.id===inj.trust}">${t.t}</button>`).join('')}</div><p class="note" style="margin:0">${trustOf(inj.trust).d}</p></div>`+previewHTML(inj);bindIsland($('#livePreview'));
+  $('#livePreview').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{inj.trust=b.dataset.tl;renderLive();toast(`Trust level set to ${trustOf(inj.trust).t}`);});
+  $('#liveList').querySelectorAll('.lrow').forEach(r=>{const go=()=>{liveSel=+r.dataset.id;renderLive();};r.onclick=e=>{if(e.target.closest('input,button'))return;go();};r.onkeydown=e=>{if(e.key==='Enter')go();};});
+  $('#liveList').querySelectorAll('[data-tog]').forEach(t=>t.onchange=()=>{const x=injections.find(y=>y.id===+t.dataset.tog);x.on=t.checked;liveSel=x.id;renderLive();toast(x.on?'Layer resumed':'Layer paused');});
+  $('#liveList').querySelectorAll('[data-ej]').forEach(b=>b.onclick=()=>{injections=injections.filter(y=>y.id!==+b.dataset.ej);renderLive();toast('Layer ejected. The app is back to normal.');});
+}
+
+/* ---------- misc ---------- */
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2200);}
+function renderAll(){renderMyLayers();renderCanvas();renderInspector();}
+renderPalette();renderSocket();renderAll();
+</script>
+
+</body>
+</html>
