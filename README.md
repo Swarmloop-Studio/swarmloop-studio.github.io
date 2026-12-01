@@ -8,7 +8,7 @@ Concept website for SwarmLoop Studio: build AI Layers, compile them, and inject 
 | Studio prototype | `studio.html` |
 | Architecture blueprint | `architecture.html` |
 
-Static HTML, no build step. Hosted with GitHub Pages.
+Static HTML, no build step. Hosted with GitHub Pages at https://swarmloop-studio.github.io/
 
 Run locally:
 
